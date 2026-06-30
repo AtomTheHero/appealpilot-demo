@@ -1,0 +1,5716 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AppealPilot Demo — Interactive preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f4f6f9;
+        --surface: #fff;
+        --text: #0c1222;
+        --muted: #5c6578;
+        --border: #e8ecf2;
+        --accent: #1e4d7b;
+        --accent-light: #e8f4fc;
+        --success: #059669;
+        --warn: #d97706;
+        --radius: 12px;
+        --font: "DM Sans", system-ui, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font);
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem 1.25rem;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        gap: 1rem;
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .logo {
+        font-weight: 700;
+        font-size: 1rem;
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .demo-badge {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.25rem 0.6rem;
+        background: #fef3c7;
+        color: #92400e;
+        border-radius: 999px;
+      }
+
+      .topbar a.back {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .topbar a.back:hover {
+        color: var(--accent);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        min-height: calc(100vh - 53px);
+      }
+
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          border-right: none;
+          border-bottom: 1px solid var(--border);
+        }
+      }
+
+      .sidebar {
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        padding: 1.25rem;
+      }
+
+      .sidebar h2 {
+        margin: 0 0 0.25rem;
+        font-size: 0.8125rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .case-id {
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-bottom: 1.25rem;
+      }
+
+      .steps-list {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 1.5rem;
+      }
+
+      .steps-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.65rem 0;
+        font-size: 0.875rem;
+        color: var(--muted);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .steps-list li:last-child {
+        border-bottom: none;
+      }
+
+      .steps-list li.active {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .steps-list li.done {
+        color: var(--success);
+      }
+
+      .step-icon {
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: 50%;
+        border: 2px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.65rem;
+        flex-shrink: 0;
+      }
+
+      .steps-list li.active .step-icon {
+        border-color: var(--accent);
+        background: var(--accent-light);
+      }
+
+      .steps-list li.done .step-icon {
+        border-color: var(--success);
+        background: #ecfdf5;
+        color: var(--success);
+      }
+
+      .meta-box {
+        background: var(--bg);
+        border-radius: var(--radius);
+        padding: 0.85rem;
+        font-size: 0.8125rem;
+      }
+
+      .meta-box dt {
+        color: var(--muted);
+        margin-top: 0.5rem;
+      }
+
+      .meta-box dt:first-child {
+        margin-top: 0;
+      }
+
+      .meta-box dd {
+        margin: 0.15rem 0 0;
+        font-weight: 600;
+      }
+
+      .main {
+        padding: 1.25rem 1.5rem 2rem;
+        overflow: auto;
+      }
+
+      .panel {
+        display: none;
+        animation: fade 0.35s ease;
+      }
+
+      .panel.visible {
+        display: block;
+      }
+
+      @keyframes fade {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .panel-header {
+        margin-bottom: 1.25rem;
+      }
+
+      .panel-header h1 {
+        margin: 0 0 0.35rem;
+        font-size: 1.375rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .panel-header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9375rem;
+      }
+
+      .grid-2 {
+        display: grid;
+        gap: 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .grid-2 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.25rem;
+      }
+
+      .card h3 {
+        margin: 0 0 0.75rem;
+        font-size: 0.9375rem;
+        font-weight: 600;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 220px;
+        font-family: ui-monospace, monospace;
+        font-size: 0.75rem;
+        line-height: 1.5;
+        padding: 0.85rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        resize: vertical;
+        background: var(--bg);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.65rem 1.15rem;
+        font-family: var(--font);
+        font-size: 0.875rem;
+        font-weight: 600;
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+        transition: opacity 0.15s;
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: var(--text);
+        color: #fff;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--accent);
+      }
+
+      .btn-secondary {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1rem;
+      }
+
+      .fields-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+      }
+
+      @media (min-width: 640px) {
+        .fields-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .field {
+        background: var(--bg);
+        border-radius: 8px;
+        padding: 0.65rem 0.75rem;
+      }
+
+      .field label {
+        display: block;
+        font-size: 0.6875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        margin-bottom: 0.2rem;
+      }
+
+      .field span {
+        font-size: 0.875rem;
+        font-weight: 600;
+      }
+
+      .field.wide {
+        grid-column: 1 / -1;
+      }
+
+      .loading {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem 2rem;
+        text-align: center;
+      }
+
+      .spinner {
+        width: 40px;
+        height: 40px;
+        border: 3px solid var(--border);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin-bottom: 1.25rem;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .loading p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9375rem;
+      }
+
+      .loading .task {
+        margin-top: 0.5rem;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--accent);
+      }
+
+      .appeal-letter {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        font-family: inherit;
+        font-size: 0.875rem;
+        line-height: 1.65;
+        white-space: pre-wrap;
+        color: var(--text);
+        max-height: 320px;
+        overflow-y: auto;
+        padding: 0.85rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        resize: vertical;
+      }
+
+      .appeal-letter:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(30, 77, 123, 0.12);
+      }
+
+      .letter-edit-hint {
+        margin: 0 0 0.65rem;
+        font-size: 0.8125rem;
+        color: var(--muted);
+      }
+
+      .gap-banner {
+        margin-bottom: 1.25rem;
+        padding: 1rem 1.15rem;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: var(--radius);
+      }
+
+      .gap-banner strong {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #92400e;
+        font-size: 0.875rem;
+      }
+
+      .gap-banner ul {
+        margin: 0;
+        padding: 0 0 0 1.15rem;
+        font-size: 0.875rem;
+        color: #78350f;
+        line-height: 1.5;
+      }
+
+      .gap-banner li {
+        margin-bottom: 0.35rem;
+      }
+
+      .gap-banner li:last-child {
+        margin-bottom: 0;
+      }
+
+      .time-saved-callout {
+        margin-top: 1rem;
+        padding: 0.85rem 1rem;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        border-radius: var(--radius);
+        font-size: 0.875rem;
+        color: #065f46;
+      }
+
+      .time-saved-callout strong {
+        color: #047857;
+      }
+
+      .outcome-hero {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding: 1.25rem 1.35rem;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        background: var(--surface);
+      }
+
+      .outcome-hero.overturned {
+        background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+        border-color: #a7f3d0;
+      }
+
+      .outcome-hero.partial {
+        background: linear-gradient(135deg, #fffbeb 0%, #fefce8 100%);
+        border-color: #fde68a;
+      }
+
+      .outcome-hero.upheld {
+        background: linear-gradient(135deg, #fef2f2 0%, #fff1f2 100%);
+        border-color: #fecaca;
+      }
+
+      .outcome-badge {
+        display: inline-block;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 0.35rem 0.65rem;
+        border-radius: 999px;
+      }
+
+      .outcome-hero.overturned .outcome-badge {
+        background: #059669;
+        color: #fff;
+      }
+
+      .outcome-hero.partial .outcome-badge {
+        background: #d97706;
+        color: #fff;
+      }
+
+      .outcome-hero.upheld .outcome-badge {
+        background: #dc2626;
+        color: #fff;
+      }
+
+      .outcome-hero h2 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        flex: 1;
+        min-width: 12rem;
+      }
+
+      .outcome-amount {
+        font-size: 1.75rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        color: #059669;
+      }
+
+      .outcome-hero.partial .outcome-amount {
+        color: #b45309;
+      }
+
+      .outcome-hero.upheld .outcome-amount {
+        color: #991b1b;
+      }
+
+      .outcome-timeline {
+        display: grid;
+        gap: 0.75rem;
+        margin-top: 1rem;
+      }
+
+      @media (min-width: 640px) {
+        .outcome-timeline {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .outcome-timeline .field label {
+        font-size: 0.6875rem;
+      }
+
+      .submitted-banner {
+        margin-bottom: 1.25rem;
+        padding: 1rem 1.15rem;
+        background: var(--ice);
+        border: 1px solid var(--ice-dark);
+        border-radius: var(--radius);
+      }
+
+      .submitted-banner strong {
+        display: block;
+        margin-bottom: 0.35rem;
+        color: var(--accent);
+      }
+
+      .submitted-banner p {
+        margin: 0;
+        font-size: 0.9375rem;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .lifecycle-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem 0.5rem;
+        margin-bottom: 1.25rem;
+        padding: 0.75rem 1rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        font-size: 0.8125rem;
+        color: var(--muted);
+      }
+
+      .lifecycle-bar span.step {
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .lifecycle-bar span.arrow {
+        opacity: 0.45;
+      }
+
+      .lifecycle-bar span.step.active {
+        color: var(--accent);
+      }
+
+      .md-attestation-banner {
+        margin: 1rem 0;
+        padding: 0.85rem 1rem;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: var(--radius);
+        font-size: 0.875rem;
+        color: #1e40af;
+        line-height: 1.5;
+      }
+
+      .md-attestation-banner strong {
+        display: block;
+        margin-bottom: 0.25rem;
+      }
+
+      .modal-wide {
+        max-width: 36rem;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .export-preview {
+        margin-bottom: 1rem;
+      }
+
+      .export-preview h4 {
+        margin: 0 0 0.5rem;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+      }
+
+      .export-letter-preview {
+        max-height: 160px;
+        overflow-y: auto;
+        padding: 0.85rem 1rem;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.8125rem;
+        line-height: 1.55;
+        white-space: pre-wrap;
+        margin-bottom: 1rem;
+      }
+
+      .export-attach-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .export-attach-list li {
+        padding: 0.55rem 0.85rem;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.8125rem;
+      }
+
+      .export-attach-list li:last-child {
+        border-bottom: none;
+      }
+
+      .tour-panel {
+        display: none;
+        position: fixed;
+        bottom: 1.25rem;
+        right: 1.25rem;
+        z-index: 250;
+        width: min(22rem, calc(100vw - 2rem));
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: 0 12px 40px rgba(12, 18, 34, 0.15);
+      }
+
+      .tour-panel.open {
+        display: block;
+      }
+
+      .tour-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid var(--border);
+        background: linear-gradient(135deg, var(--ice) 0%, var(--surface) 100%);
+        border-radius: var(--radius) var(--radius) 0 0;
+        cursor: grab;
+        user-select: none;
+        touch-action: none;
+      }
+
+      .tour-panel.dragging .tour-head {
+        cursor: grabbing;
+      }
+
+      .tour-head-text {
+        min-width: 0;
+      }
+
+      .tour-drag-hint {
+        display: block;
+        margin-top: 0.15rem;
+        font-size: 0.6875rem;
+        font-weight: 500;
+        color: var(--muted);
+      }
+
+      .tour-head h3 {
+        margin: 0;
+        font-size: 0.9375rem;
+        font-weight: 600;
+      }
+
+      .tour-close {
+        background: none;
+        border: none;
+        font-size: 1.25rem;
+        line-height: 1;
+        cursor: pointer;
+        color: var(--muted);
+        padding: 0.15rem;
+      }
+
+      .tour-steps {
+        list-style: none;
+        margin: 0;
+        padding: 0.65rem 0;
+        max-height: 280px;
+        overflow-y: auto;
+      }
+
+      .tour-steps li {
+        display: flex;
+        gap: 0.65rem;
+        padding: 0.55rem 1rem;
+        font-size: 0.8125rem;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+
+      .tour-steps li.done {
+        color: var(--text);
+      }
+
+      .tour-steps li.active {
+        background: var(--ice);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .tour-steps .tour-check {
+        flex-shrink: 0;
+        width: 1.25rem;
+        height: 1.25rem;
+        border-radius: 50%;
+        border: 2px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.6875rem;
+      }
+
+      .tour-steps li.done .tour-check {
+        background: var(--success);
+        border-color: var(--success);
+        color: #fff;
+      }
+
+      .tour-foot {
+        padding: 0.75rem 1rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      .topbar-tour-btn {
+        flex-shrink: 0;
+        font-size: 0.9375rem;
+        font-weight: 700;
+        padding: 0.75rem 1.35rem;
+        margin-right: 0.65rem;
+        white-space: nowrap;
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        color: #92400e;
+        border: 1px solid #fbbf24;
+        box-shadow:
+          0 1px 2px rgba(146, 64, 14, 0.08),
+          0 4px 14px rgba(251, 191, 36, 0.35);
+      }
+
+      .topbar-tour-btn:hover:not(:disabled) {
+        background: linear-gradient(135deg, #fde68a 0%, #fcd34d 100%);
+        border-color: #f59e0b;
+        color: #78350f;
+        box-shadow:
+          0 2px 4px rgba(146, 64, 14, 0.12),
+          0 6px 18px rgba(251, 191, 36, 0.45);
+      }
+
+      .checklist {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .checklist li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.65rem;
+        padding: 0.5rem 0;
+        font-size: 0.875rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .checklist li:last-child {
+        border-bottom: none;
+      }
+
+      .checklist input {
+        margin-top: 0.2rem;
+        accent-color: var(--accent);
+      }
+
+      .status-pill {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .status-pill.ready {
+        background: #ecfdf5;
+        color: var(--success);
+      }
+
+      .status-pill.urgent {
+        background: #fee2e2;
+        color: #b91c1c;
+      }
+
+      .review-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 1.25rem;
+        padding: 1rem 1.25rem;
+        background: var(--accent-light);
+        border: 1px solid var(--ice-dark, #c5dff0);
+        border-radius: var(--radius);
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 1.5rem;
+        right: 1.5rem;
+        background: var(--text);
+        color: #fff;
+        padding: 0.85rem 1.25rem;
+        border-radius: var(--radius);
+        font-size: 0.875rem;
+        font-weight: 500;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 0.25s, transform 0.25s;
+        pointer-events: none;
+        z-index: 200;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .sources {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .source-pill {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.35rem 0.75rem;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .source-pill.connected::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        background: var(--success);
+        border-radius: 50%;
+      }
+
+      .gather-progress {
+        margin-bottom: 1.25rem;
+      }
+
+      .gather-progress label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+      }
+
+      .progress-track {
+        height: 8px;
+        background: var(--bg);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 999px;
+        transition: width 0.4s ease;
+      }
+
+      .attach-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .attach-item {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        padding: 0.85rem 0;
+        border-bottom: 1px solid var(--border);
+        opacity: 0;
+        transform: translateX(-8px);
+        transition: opacity 0.35s ease, transform 0.35s ease;
+      }
+
+      .attach-item.visible {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      .attach-item:last-child {
+        border-bottom: none;
+      }
+
+      .attach-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 8px;
+        background: #fee2e2;
+        color: #b91c1c;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.65rem;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+
+      .attach-icon.pdf {
+        background: #fee2e2;
+        color: #b91c1c;
+      }
+
+      .attach-icon.img {
+        background: #e0e7ff;
+        color: #4338ca;
+      }
+
+      .attach-body {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .attach-body strong {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 600;
+      }
+
+      .attach-body span {
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      .attach-status {
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0.25rem 0.5rem;
+        border-radius: 6px;
+        flex-shrink: 0;
+      }
+
+      .attach-status.gathering {
+        background: var(--accent-light);
+        color: var(--accent);
+      }
+
+      .attach-status.done {
+        background: #ecfdf5;
+        color: var(--success);
+      }
+
+      .attach-status.needs-review {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .attach-gallery {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        max-height: 280px;
+        overflow-y: auto;
+      }
+
+      .attach-mini {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.5rem 0.65rem;
+        background: var(--bg);
+        border-radius: 8px;
+        font-size: 0.8125rem;
+      }
+
+      .attach-mini .attach-icon {
+        width: 2rem;
+        height: 2rem;
+        font-size: 0.55rem;
+      }
+
+      .attach-mini-editable {
+        position: relative;
+        padding-right: 2rem;
+      }
+
+      .attach-mini-editable .attach-mini-body {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .attach-remove {
+        flex-shrink: 0;
+        width: 1.5rem;
+        height: 1.5rem;
+        padding: 0;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 1.125rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .attach-remove:hover {
+        background: #fef2f2;
+        color: #b91c1c;
+      }
+
+      .attach-gallery-toolbar {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 0.65rem;
+      }
+
+      .btn-sm {
+        font-size: 0.8125rem;
+        padding: 0.35rem 0.75rem;
+      }
+
+      .packet-summary {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+        font-size: 0.875rem;
+      }
+
+      .packet-summary span {
+        font-weight: 600;
+        color: var(--success);
+      }
+
+      .topbar-nav {
+        display: flex;
+        gap: 0.25rem;
+        background: var(--bg);
+        padding: 0.2rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+      }
+
+      .topbar-nav button {
+        font-family: var(--font);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        padding: 0.4rem 0.85rem;
+        border: none;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+      }
+
+      .topbar-nav button.active {
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      }
+
+      .sidebar-case {
+        display: none;
+      }
+
+      body.mode-case .sidebar-dashboard {
+        display: none;
+      }
+
+      body.mode-case .sidebar-case {
+        display: block;
+      }
+
+      .sidebar-link {
+        display: block;
+        width: 100%;
+        text-align: left;
+        font-family: var(--font);
+        font-size: 0.875rem;
+        font-weight: 600;
+        padding: 0.6rem 0.75rem;
+        margin-bottom: 1rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        cursor: pointer;
+        color: var(--text);
+      }
+
+      .sidebar-link:hover {
+        border-color: var(--accent);
+        background: var(--accent-light);
+      }
+
+      .sidebar-link-primary {
+        background: var(--text);
+        color: #fff;
+        border-color: var(--text);
+      }
+
+      .sidebar-link-primary:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      .dash-stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+      }
+
+      @media (min-width: 900px) {
+        .dash-stats {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .dash-stat {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.1rem 1.2rem;
+      }
+
+      .dash-stat.critical {
+        border-color: #fecaca;
+        background: #fffbfb;
+      }
+
+      .dash-stat .value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+      }
+
+      .dash-stat.critical .value {
+        color: #b91c1c;
+      }
+
+      .dash-stat .label {
+        font-size: 0.8125rem;
+        color: var(--muted);
+        margin-top: 0.25rem;
+      }
+
+      .dash-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .dash-filters button {
+        font-family: var(--font);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        padding: 0.45rem 0.9rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+        cursor: pointer;
+      }
+
+      .dash-filters button.active {
+        background: var(--text);
+        color: #fff;
+        border-color: var(--text);
+      }
+
+      .dash-table-wrap {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: auto;
+      }
+
+      table.dash-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+      }
+
+      .dash-table th {
+        text-align: left;
+        padding: 0.75rem 1rem;
+        font-size: 0.6875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        border-bottom: 1px solid var(--border);
+        background: var(--bg);
+        font-weight: 600;
+      }
+
+      .dash-table td {
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+      }
+
+      .dash-table tr:last-child td {
+        border-bottom: none;
+      }
+
+      .dash-table tbody tr {
+        cursor: pointer;
+        transition: background 0.12s;
+      }
+
+      .dash-table tbody tr:hover {
+        background: var(--accent-light);
+      }
+
+      .dash-table .case-link {
+        font-weight: 600;
+        color: var(--accent);
+      }
+
+      .urgency {
+        display: inline-block;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+      }
+
+      .urgency.critical {
+        background: #fee2e2;
+        color: #b91c1c;
+      }
+
+      .urgency.warn {
+        background: #ffedd5;
+        color: #c2410c;
+      }
+
+      .urgency.ok {
+        background: #ecfdf5;
+        color: var(--success);
+      }
+
+      .urgency.neutral {
+        background: var(--bg);
+        color: var(--muted);
+      }
+
+      .resolution {
+        display: inline-block;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+      }
+
+      .resolution.overturned {
+        background: #ecfdf5;
+        color: #065f46;
+      }
+
+      .resolution.partial {
+        background: #fffbeb;
+        color: #92400e;
+      }
+
+      .resolution.upheld {
+        background: #fef2f2;
+        color: #991b1b;
+      }
+
+      .amount.recovered {
+        color: #059669;
+      }
+
+      .amount.zero {
+        color: var(--muted);
+      }
+
+      .workflow-status {
+        font-size: 0.8125rem;
+        color: var(--muted);
+      }
+
+      .amount {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .days-left {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .days-left.critical {
+        color: #b91c1c;
+      }
+
+      .days-left.warn {
+        color: var(--warn);
+      }
+
+      .queue-layout {
+        display: grid;
+        gap: 1.25rem;
+      }
+
+      @media (min-width: 960px) {
+        .queue-layout {
+          grid-template-columns: 1fr 1.1fr;
+          align-items: start;
+        }
+      }
+
+      .queue-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+
+      .queue-card {
+        text-align: left;
+        width: 100%;
+        font-family: var(--font);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1rem 1.1rem;
+        cursor: pointer;
+        transition: border-color 0.12s, box-shadow 0.12s;
+      }
+
+      .queue-card:hover {
+        border-color: var(--ice-dark, #c5dff0);
+      }
+
+      .queue-card.selected {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--accent-light);
+      }
+
+      .queue-card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin-bottom: 0.35rem;
+      }
+
+      .queue-card-head strong {
+        font-size: 0.9375rem;
+      }
+
+      .queue-card .meta-line {
+        font-size: 0.8125rem;
+        color: var(--muted);
+        margin: 0.15rem 0;
+      }
+
+      .review-tag {
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+        flex-shrink: 0;
+      }
+
+      .review-tag.biller {
+        background: var(--accent-light);
+        color: var(--accent);
+      }
+
+      .review-tag.md {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .review-tag.ready {
+        background: #ecfdf5;
+        color: var(--success);
+      }
+
+      .queue-detail {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.35rem;
+        position: sticky;
+        top: 1rem;
+      }
+
+      .queue-detail.empty {
+        color: var(--muted);
+        text-align: center;
+        padding: 3rem 1.5rem;
+      }
+
+      .queue-detail h3 {
+        margin: 0 0 0.5rem;
+        font-size: 1.125rem;
+      }
+
+      .queue-detail .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin: 1rem 0 1.25rem;
+        font-size: 0.875rem;
+      }
+
+      .queue-detail .detail-grid dt {
+        color: var(--muted);
+        font-size: 0.6875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .queue-detail .detail-grid dd {
+        margin: 0.15rem 0 0;
+        font-weight: 600;
+      }
+
+      .queue-notes {
+        font-size: 0.875rem;
+        color: var(--muted);
+        background: var(--bg);
+        border-radius: 8px;
+        padding: 0.85rem;
+        margin-bottom: 1.25rem;
+        line-height: 1.5;
+      }
+
+      .review-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+      }
+
+      .btn-success {
+        background: var(--success);
+        color: #fff;
+      }
+
+      .btn-success:hover:not(:disabled) {
+        background: #047857;
+      }
+
+      .btn-danger {
+        background: var(--surface);
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+      }
+
+      .btn-danger:hover:not(:disabled) {
+        background: #fef2f2;
+      }
+
+      .queue-empty-state {
+        text-align: center;
+        padding: 2rem;
+        color: var(--muted);
+        background: var(--surface);
+        border: 1px dashed var(--border);
+        border-radius: var(--radius);
+      }
+
+      .playbook-card {
+        margin-top: 1.25rem;
+        padding: 1.25rem 1.35rem;
+        background: linear-gradient(135deg, var(--accent-light) 0%, var(--surface) 100%);
+        border: 1px solid #c5dff0;
+        border-radius: var(--radius);
+      }
+
+      .playbook-card-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .playbook-card-head h3 {
+        margin: 0;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--accent);
+      }
+
+      .playbook-match-badge {
+        font-size: 0.6875rem;
+        font-weight: 700;
+        padding: 0.25rem 0.55rem;
+        background: var(--success);
+        color: #fff;
+        border-radius: 999px;
+      }
+
+      .playbook-title {
+        margin: 0 0 0.5rem;
+        font-size: 1.0625rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .playbook-version {
+        font-size: 0.8125rem;
+        color: var(--muted);
+        margin: 0 0 1rem;
+      }
+
+      .playbook-signals {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-bottom: 1rem;
+      }
+
+      .playbook-signals span {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.3rem 0.55rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+
+      .playbook-grid {
+        display: grid;
+        gap: 1rem;
+      }
+
+      @media (min-width: 640px) {
+        .playbook-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .playbook-grid h4 {
+        margin: 0 0 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+      }
+
+      .playbook-grid ul {
+        margin: 0;
+        padding-left: 1.15rem;
+        font-size: 0.8125rem;
+        color: var(--text);
+        line-height: 1.55;
+      }
+
+      .playbook-grid p {
+        margin: 0;
+        font-size: 0.8125rem;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .playbook-stat {
+        margin-top: 1rem;
+        padding-top: 0.85rem;
+        border-top: 1px solid #c5dff0;
+        font-size: 0.8125rem;
+        color: var(--muted);
+      }
+
+      .playbook-stat strong {
+        color: var(--success);
+      }
+
+      .playbook-banner {
+        font-size: 0.8125rem;
+        color: var(--accent);
+        font-weight: 600;
+        margin: 0 0 1rem;
+        padding: 0.5rem 0.75rem;
+        background: var(--accent-light);
+        border-radius: 8px;
+      }
+
+      .review-checklist {
+        margin: 1.25rem 0;
+        padding: 1rem 1.1rem;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+      }
+
+      .review-checklist h4 {
+        margin: 0 0 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+      }
+
+      .review-checklist ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .review-checklist li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.65rem;
+        padding: 0.45rem 0;
+        font-size: 0.875rem;
+        line-height: 1.45;
+      }
+
+      .review-checklist input {
+        margin-top: 0.2rem;
+        accent-color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .review-checklist .check-hint {
+        margin: 0.65rem 0 0;
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      .preflight-agent {
+        margin: 1.25rem 0 1rem;
+        padding: 1rem 1.1rem;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        border-radius: var(--radius);
+      }
+
+      .preflight-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.65rem;
+      }
+
+      .preflight-head h4 {
+        margin: 0;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #065f46;
+      }
+
+      .preflight-badge {
+        font-size: 0.6875rem;
+        font-weight: 700;
+        padding: 0.2rem 0.55rem;
+        background: var(--success);
+        color: #fff;
+        border-radius: 999px;
+      }
+
+      .preflight-pass-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .preflight-pass-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        padding: 0.3rem 0;
+        font-size: 0.8125rem;
+        color: #065f46;
+        line-height: 1.45;
+      }
+
+      .preflight-pass-list .pass-icon {
+        flex-shrink: 0;
+        font-weight: 700;
+        color: var(--success);
+      }
+
+      .preflight-human h4 {
+        margin: 0 0 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+      }
+
+      .btn-success:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .draft-feedback {
+        margin-bottom: 1.25rem;
+        padding: 1rem 1.15rem;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: var(--radius);
+      }
+
+      .draft-feedback strong {
+        display: block;
+        margin-bottom: 0.35rem;
+        color: #92400e;
+      }
+
+      .draft-feedback p {
+        margin: 0;
+        font-size: 0.9375rem;
+        color: #78350f;
+        line-height: 1.5;
+      }
+
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(12, 18, 34, 0.45);
+        z-index: 300;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+
+      .modal-overlay.open {
+        display: flex;
+      }
+
+      .modal {
+        width: 100%;
+        max-width: 26rem;
+        background: var(--surface);
+        border-radius: var(--radius);
+        padding: 1.35rem;
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15);
+      }
+
+      .modal h3 {
+        margin: 0 0 0.35rem;
+        font-size: 1.125rem;
+      }
+
+      .modal .modal-sub {
+        margin: 0 0 1rem;
+        font-size: 0.875rem;
+        color: var(--muted);
+      }
+
+      .modal label {
+        display: block;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        margin-bottom: 0.35rem;
+      }
+
+      .modal textarea,
+      .modal input[type="text"] {
+        width: 100%;
+        box-sizing: border-box;
+        font: inherit;
+        padding: 0.7rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-bottom: 1rem;
+      }
+
+      .modal textarea {
+        min-height: 100px;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 0.65rem;
+        justify-content: flex-end;
+      }
+
+      .outcomes-strip {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        padding: 1.15rem 1.25rem;
+        background: linear-gradient(135deg, #0c1222 0%, #1e4d7b 100%);
+        border-radius: var(--radius);
+        color: #fff;
+      }
+
+      @media (min-width: 768px) {
+        .outcomes-strip {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .outcome-item .outcome-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+      }
+
+      .outcome-item .outcome-value.success {
+        color: #6ee7b7;
+      }
+
+      .outcome-item .outcome-label {
+        margin-top: 0.25rem;
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.72);
+      }
+
+      .audit-section {
+        margin-top: 2rem;
+      }
+
+      .audit-section h2 {
+        margin: 0 0 0.35rem;
+        font-size: 1.125rem;
+        font-weight: 600;
+      }
+
+      .audit-section .audit-sub {
+        margin: 0 0 1rem;
+        font-size: 0.875rem;
+        color: var(--muted);
+      }
+
+      .audit-log {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        max-height: 280px;
+        overflow-y: auto;
+      }
+
+      .audit-log li {
+        display: flex;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.8125rem;
+        line-height: 1.45;
+      }
+
+      .audit-log li:last-child {
+        border-bottom: none;
+      }
+
+      .audit-time {
+        flex-shrink: 0;
+        width: 4.5rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .audit-body {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .audit-body strong {
+        font-weight: 600;
+      }
+
+      .audit-actor {
+        display: inline-block;
+        font-size: 0.625rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0.1rem 0.4rem;
+        border-radius: 4px;
+        margin-right: 0.35rem;
+        vertical-align: middle;
+      }
+
+      .audit-actor.agent {
+        background: var(--accent-light);
+        color: var(--accent);
+      }
+
+      .audit-actor.user {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .audit-actor.system {
+        background: var(--bg);
+        color: var(--muted);
+      }
+
+      .case-audit {
+        margin-top: 1.25rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+      }
+
+      .case-audit h3 {
+        margin: 0 0 0.5rem;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+
+      .case-audit .audit-log {
+        max-height: 160px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="index.html" class="logo">AppealPilot</a>
+        <span class="demo-badge">Interactive demo · sample data only</span>
+      </div>
+      <nav class="topbar-nav" aria-label="Demo views">
+        <button type="button" id="nav-dashboard" class="active">
+          Deadlines
+        </button>
+        <button type="button" id="nav-awaiting">Awaiting payer</button>
+        <button type="button" id="nav-resolutions">Resolutions</button>
+        <button type="button" id="nav-review-queue">Review queue</button>
+      </nav>
+      <button type="button" class="btn topbar-tour-btn" id="btn-start-tour">
+        ▶ Start 5-min tour
+      </button>
+      <a href="index.html" class="back">← Back to landing page</a>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar sidebar-dashboard">
+        <h2>Practice overview</h2>
+        <p class="case-id">Riverside Family Medicine</p>
+        <button type="button" class="sidebar-link sidebar-link-primary" id="btn-new-case">
+          + Process new denial
+        </button>
+        <dl class="meta-box">
+          <dt>Open appeals</dt>
+          <dd id="dash-sidebar-count">12</dd>
+          <dt>In review queue</dt>
+          <dd id="dash-sidebar-queue">4</dd>
+          <dt>$ at risk</dt>
+          <dd id="dash-sidebar-risk">$18,420</dd>
+          <dt>Due ≤ 7 days</dt>
+          <dd id="dash-sidebar-urgent">4</dd>
+        </dl>
+      </aside>
+
+      <aside class="sidebar sidebar-case">
+        <button type="button" class="sidebar-link" id="btn-back-dashboard">
+          ← Back to dashboard
+        </button>
+        <h2>Current case</h2>
+        <p class="case-id" id="case-id">AP-2026-0042</p>
+
+        <ul class="steps-list" id="steps-list">
+          <li class="active" data-step="intake">
+            <span class="step-icon">1</span>
+            <span>Denial intake</span>
+          </li>
+          <li data-step="analyze">
+            <span class="step-icon">2</span>
+            <span>AI analysis</span>
+          </li>
+          <li data-step="gather">
+            <span class="step-icon">3</span>
+            <span>Gather attachments</span>
+          </li>
+          <li data-step="draft">
+            <span class="step-icon">4</span>
+            <span>Draft packet</span>
+          </li>
+          <li data-step="review">
+            <span class="step-icon">5</span>
+            <span>Review &amp; export</span>
+          </li>
+        </ul>
+
+        <dl class="meta-box" id="sidebar-meta">
+          <dt>Status</dt>
+          <dd><span class="status-pill" id="status-pill">Awaiting intake</span></dd>
+          <dt>Payer</dt>
+          <dd id="meta-payer">—</dd>
+          <dt>Appeal deadline</dt>
+          <dd id="meta-deadline">—</dd>
+          <dt>Est. recovery</dt>
+          <dd id="meta-amount">—</dd>
+          <dt>Attachments</dt>
+          <dd id="meta-attachments">—</dd>
+        </dl>
+        <div class="case-audit" id="case-audit-wrap" style="display: none">
+          <h3>Case activity</h3>
+          <ul class="audit-log" id="case-audit-log"></ul>
+        </div>
+      </aside>
+
+      <main class="main">
+        <!-- Deadline dashboard -->
+        <section class="panel visible" id="panel-dashboard">
+          <div class="panel-header">
+            <h1>Appeal deadline dashboard</h1>
+            <p>
+              Every open denial sorted by urgency and dollars at risk—so billers
+              never miss a payer deadline.
+            </p>
+          </div>
+
+          <div class="dash-stats" id="dash-stats"></div>
+
+          <div class="outcomes-strip" id="outcomes-strip"></div>
+
+          <div class="dash-filters" id="dash-filters">
+            <button type="button" class="active" data-filter="all">All open</button>
+            <button type="button" data-filter="critical">Critical (≤3 days)</button>
+            <button type="button" data-filter="week">Due this week</button>
+            <button type="button" data-filter="ready">Ready to submit</button>
+          </div>
+
+          <div class="dash-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Case</th>
+                  <th>Payer</th>
+                  <th>At risk</th>
+                  <th>Deadline</th>
+                  <th>Days left</th>
+                  <th>Status</th>
+                  <th>Urgency</th>
+                </tr>
+              </thead>
+              <tbody id="dash-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="audit-section">
+            <h2>Activity log</h2>
+            <p class="audit-sub">
+              Agent actions, reviews, and submissions—audit trail for compliance
+              and ops.
+            </p>
+            <ul class="audit-log" id="audit-log"></ul>
+          </div>
+        </section>
+
+        <!-- Awaiting payer -->
+        <section class="panel" id="panel-awaiting">
+          <div class="panel-header">
+            <h1>Awaiting payer response</h1>
+            <p>
+              Appeals submitted to payers—AppealPilot tracks the 45-day response
+              window and logs every status change until resolution.
+            </p>
+          </div>
+
+          <div class="lifecycle-bar" aria-label="Appeal lifecycle">
+            <span class="step">Open denials</span>
+            <span class="arrow">→</span>
+            <span class="step">In review</span>
+            <span class="arrow">→</span>
+            <span class="step active">Awaiting payer</span>
+            <span class="arrow">→</span>
+            <span class="step">Resolved</span>
+          </div>
+
+          <div class="dash-stats" id="await-stats"></div>
+
+          <div class="dash-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Case</th>
+                  <th>Payer</th>
+                  <th>At stake</th>
+                  <th>Submitted</th>
+                  <th>Days in flight</th>
+                  <th>Clock left</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="await-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Resolutions -->
+        <section class="panel" id="panel-resolutions">
+          <div class="panel-header">
+            <h1>Appeal resolutions</h1>
+            <p>
+              Closed appeals with payer outcomes—recovered dollars, turnaround
+              time, and biller time saved vs manual workflow.
+            </p>
+          </div>
+
+          <div class="dash-stats" id="res-stats"></div>
+
+          <div class="outcomes-strip" id="res-summary-strip"></div>
+
+          <div class="dash-filters" id="res-filters">
+            <button type="button" class="active" data-rfilter="all">All resolved</button>
+            <button type="button" data-rfilter="overturned">Overturned</button>
+            <button type="button" data-rfilter="partial">Partial pay</button>
+            <button type="button" data-rfilter="upheld">Denial upheld</button>
+          </div>
+
+          <div class="dash-table-wrap">
+            <table class="dash-table">
+              <thead>
+                <tr>
+                  <th>Case</th>
+                  <th>Payer</th>
+                  <th>Denial type</th>
+                  <th>At stake</th>
+                  <th>Recovered</th>
+                  <th>Days to resolve</th>
+                  <th>Time saved</th>
+                  <th>Outcome</th>
+                </tr>
+              </thead>
+              <tbody id="res-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Review queue -->
+        <section class="panel" id="panel-review-queue">
+          <div class="panel-header">
+            <h1>Review queue</h1>
+            <p>
+              Packets the agent finished—waiting for a biller or physician to
+              approve, request changes, or release for payer submission.
+            </p>
+          </div>
+
+          <div class="dash-stats" id="queue-stats"></div>
+
+          <div class="dash-filters" id="queue-filters">
+            <button type="button" class="active" data-qfilter="all">
+              All pending
+            </button>
+            <button type="button" data-qfilter="mine">Assigned to me</button>
+            <button type="button" data-qfilter="md">Needs MD sign-off</button>
+            <button type="button" data-qfilter="ready">Ready to submit</button>
+          </div>
+
+          <div class="queue-layout">
+            <div>
+              <div class="queue-list" id="queue-list"></div>
+              <div class="queue-empty-state" id="queue-empty" style="display: none">
+                No appeals in this filter. Try another tab or process a new denial.
+              </div>
+            </div>
+            <div class="queue-detail empty" id="queue-detail">
+              Select an appeal to review the packet and approve or request changes.
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 1: Intake -->
+        <section class="panel" id="panel-intake">
+          <div class="panel-header">
+            <h1>Denial intake</h1>
+            <p>
+              Paste a denial letter or load our sample case to see how AppealPilot
+              structures the appeal workflow.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>Denial document (demo)</h3>
+            <p
+              id="intake-case-type"
+              style="margin: 0 0 0.75rem; font-size: 0.875rem; color: var(--muted)"
+            ></p>
+            <textarea id="denial-input" placeholder="Paste denial text here…"></textarea>
+            <div class="actions">
+              <button type="button" class="btn btn-secondary" id="btn-sample">
+                Load sample denial
+              </button>
+              <button type="button" class="btn btn-primary" id="btn-analyze">
+                Analyze denial →
+              </button>
+            </div>
+            <p style="margin: 0.75rem 0 0; font-size: 0.8125rem; color: var(--muted)">
+              Step through each stage — analyze the denial, gather attachments, draft
+              the letter, then send to review.
+            </p>
+          </div>
+        </section>
+
+        <!-- Loading -->
+        <section class="panel" id="panel-loading">
+          <div class="loading">
+            <div class="spinner" aria-hidden="true"></div>
+            <p>Agent workflow running…</p>
+            <p class="task" id="loading-task">Parsing denial document</p>
+          </div>
+        </section>
+
+        <!-- Step 2: Analysis -->
+        <section class="panel" id="panel-analyze">
+          <div class="panel-header">
+            <h1>Structured denial analysis</h1>
+            <p>
+              Extracted fields, denial codes, and payer requirements—what your
+              billers would verify before drafting.
+            </p>
+          </div>
+
+          <div class="card">
+            <div id="gap-banner" class="gap-banner" style="display: none"></div>
+            <div class="fields-grid" id="fields-grid"></div>
+            <div id="playbook-panel"></div>
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="btn-gather">
+                Gather attachments →
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 3: Gather attachments -->
+        <section class="panel" id="panel-gather">
+          <div class="panel-header">
+            <h1>Agent gathering attachments</h1>
+            <p>
+              The agent pulls required documents from your connected EHR, billing
+              system, and chart—mapped to payer rules for this denial.
+            </p>
+          </div>
+
+          <p class="playbook-banner" id="gather-playbook-banner" style="display: none"></p>
+
+          <div class="card">
+            <div class="sources">
+              <span class="source-pill connected">athenahealth EHR</span>
+              <span class="source-pill connected">Practice PM / claims</span>
+              <span class="source-pill connected">Document vault</span>
+            </div>
+
+            <div class="gather-progress">
+              <label>
+                <span>Packet completeness</span>
+                <span id="gather-pct">0%</span>
+              </label>
+              <div class="progress-track">
+                <div class="progress-fill" id="gather-bar"></div>
+              </div>
+            </div>
+
+            <ul class="attach-list" id="attach-list"></ul>
+
+            <div class="actions" id="gather-start" style="display: none">
+              <button type="button" class="btn btn-primary" id="btn-run-gather">
+                Run attachment agent →
+              </button>
+            </div>
+
+            <div class="actions" id="gather-actions" style="display: none">
+              <button type="button" class="btn btn-primary" id="btn-draft">
+                Generate appeal letter →
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 4: Draft -->
+        <section class="panel" id="panel-draft">
+          <div class="panel-header">
+            <h1>Appeal packet draft</h1>
+            <p>
+              Appeal letter plus every attachment the agent gathered—ready for
+              biller review before submission.
+            </p>
+          </div>
+
+          <div id="draft-feedback" class="draft-feedback" style="display: none">
+            <strong>Changes requested from review queue</strong>
+            <p id="draft-feedback-text"></p>
+          </div>
+
+          <p class="packet-summary" id="packet-summary"></p>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Appeal letter</h3>
+              <p class="letter-edit-hint">
+                Edit before sending to review — changes save automatically.
+              </p>
+              <textarea class="appeal-letter" id="appeal-letter" rows="14"></textarea>
+            </div>
+            <div class="card">
+              <h3 id="draft-attach-heading">Gathered attachments</h3>
+              <p class="letter-edit-hint">
+                Add or remove documents — changes save automatically.
+              </p>
+              <div class="attach-gallery" id="attach-gallery"></div>
+              <div class="attach-gallery-toolbar">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-add-attachment">
+                  + Add attachment
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="btn-review">
+              Send to review queue →
+            </button>
+          </div>
+        </section>
+
+        <!-- Step 4: Review -->
+        <section class="panel" id="panel-review">
+          <div class="panel-header">
+            <h1>Ready for biller review</h1>
+            <p>
+              In production, your team approves here—then exports to Availity, payer
+              portal, or fax.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="fields-grid">
+              <div class="field">
+                <label>Assigned to</label>
+                <span>S. Martinez (Billing)</span>
+              </div>
+              <div class="field">
+                <label>Review status</label>
+                <span class="status-pill ready">Approved for export</span>
+              </div>
+              <div class="field">
+                <label>Attachments gathered</label>
+                <span id="review-attach-count">—</span>
+              </div>
+              <div class="field">
+                <label>Time saved (est.)</label>
+                <span id="review-time-saved">~38 min vs manual</span>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 1rem">
+              <h3>Complete appeal packet</h3>
+              <p class="letter-edit-hint">
+                Add or remove documents before submitting to the payer.
+              </p>
+              <div class="attach-gallery" id="review-gallery"></div>
+              <div class="attach-gallery-toolbar">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-add-attachment-review">
+                  + Add attachment
+                </button>
+              </div>
+            </div>
+
+            <div class="review-bar">
+              <div>
+                <strong>Submit to payer</strong>
+                <p style="margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--muted)">
+                  Export packet and mark submitted · 45-day payer response clock starts
+                </p>
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-export">
+                Mark submitted to payer
+              </button>
+            </div>
+          </div>
+
+          <div class="actions" style="margin-top: 1.5rem">
+            <button type="button" class="btn btn-secondary" id="btn-restart">
+              Try another denial
+            </button>
+            <a href="index.html#waitlist" class="btn btn-primary"
+              >Request early access</a
+            >
+          </div>
+        </section>
+
+        <!-- Submitted — awaiting payer -->
+        <section class="panel" id="panel-submitted">
+          <div class="panel-header">
+            <h1>Submitted to payer</h1>
+            <p>
+              Appeal packet sent — AppealPilot tracks the payer response window and
+              logs every status change.
+            </p>
+          </div>
+
+          <div class="submitted-banner">
+            <strong>Awaiting payer response (45-day clock)</strong>
+            <p id="submitted-banner-text">
+              Your appeal is with the payer. You'll be notified when a determination
+              arrives — overturn, partial pay, or upheld denial.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="fields-grid" id="submitted-fields"></div>
+            <div id="submitted-time-saved" class="time-saved-callout"></div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-secondary" id="btn-submitted-dashboard">
+              ← Back to dashboard
+            </button>
+          </div>
+        </section>
+
+        <!-- Closed case — payer outcome -->
+        <section class="panel" id="panel-outcome">
+          <div class="panel-header">
+            <h1>Payer outcome</h1>
+            <p>
+              Resolved appeal — recovered dollars tied to this case for your pilot ROI
+              report.
+            </p>
+          </div>
+
+          <div id="outcome-hero" class="outcome-hero overturned">
+            <span class="outcome-badge" id="outcome-badge">Overturned</span>
+            <h2 id="outcome-title">Denial overturned — paid in full</h2>
+            <div class="outcome-amount" id="outcome-amount">$430.00</div>
+          </div>
+
+          <div class="card">
+            <div class="outcome-timeline" id="outcome-timeline"></div>
+            <p
+              id="outcome-payer-note"
+              style="margin: 1.25rem 0 0; font-size: 0.9375rem; line-height: 1.55; color: var(--muted)"
+            ></p>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-secondary" id="btn-outcome-dashboard">
+              ← Back to dashboard
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <div id="export-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+      <div class="modal modal-wide">
+        <h3 id="export-modal-title">Export appeal packet</h3>
+        <p class="modal-sub">
+          Preview the packet your biller would download—letter plus all gathered
+          attachments—before marking submitted to the payer.
+        </p>
+        <div class="export-preview">
+          <h4>Appeal letter</h4>
+          <div class="export-letter-preview" id="export-letter-preview"></div>
+          <h4>Attachments in packet</h4>
+          <ul class="export-attach-list" id="export-attach-list"></ul>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btn-export-cancel">Cancel</button>
+          <button type="button" class="btn btn-secondary" id="btn-export-download">Download PDF (demo)</button>
+          <button type="button" class="btn btn-primary" id="btn-export-confirm">Mark submitted to payer</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="tour-panel" id="tour-panel" aria-label="Demo tour checklist">
+      <div class="tour-head" id="tour-drag-handle">
+        <div class="tour-head-text">
+          <h3>5-minute demo tour</h3>
+          <span class="tour-drag-hint">Drag header to move</span>
+        </div>
+        <button type="button" class="tour-close" id="tour-close" aria-label="Close tour">×</button>
+      </div>
+      <ol class="tour-steps" id="tour-steps"></ol>
+      <p class="tour-foot" id="tour-foot">Follow each step — checks turn green as you go.</p>
+    </aside>
+
+    <div id="attach-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="attach-modal-title">
+      <div class="modal">
+        <h3 id="attach-modal-title">Add attachment</h3>
+        <p class="modal-sub">
+          Include an extra document in the appeal packet — e.g. a signed note or payer letter.
+        </p>
+        <label for="attach-title">Document title</label>
+        <input
+          type="text"
+          id="attach-title"
+          placeholder="e.g. Signed office visit note"
+        />
+        <label for="attach-filename">Filename (optional)</label>
+        <input
+          type="text"
+          id="attach-filename"
+          placeholder="e.g. office_note_signed.pdf"
+        />
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btn-attach-cancel">
+            Cancel
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-attach-submit">
+            Add to packet
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="changes-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="changes-modal-title">
+      <div class="modal">
+        <h3 id="changes-modal-title">Request changes</h3>
+        <p class="modal-sub">
+          Your note goes back to the draft step so the team knows what to fix.
+        </p>
+        <label for="changes-comment">Note for biller / drafter</label>
+        <textarea
+          id="changes-comment"
+          placeholder="e.g. PA reference should be PA-88721, not PA-88712…"
+        ></textarea>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btn-changes-cancel">
+            Cancel
+          </button>
+          <button type="button" class="btn btn-danger" id="btn-changes-submit">
+            Send back to draft
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      var LOADING_TASKS = [
+        "Parsing denial document",
+        "Mapping CARC / RARC codes",
+        "Matching denial reason playbook",
+        "Calculating appeal deadline",
+      ];
+
+      var DRAFT_TASKS = [
+        "Drafting payer-specific appeal letter",
+        "Cross-referencing gathered clinical evidence",
+        "Finalizing export-ready packet",
+      ];
+
+      var CASE_PROFILES = {
+        "AP-2026-0042": {
+          caseLabel: "Case type: Medical necessity (E/M + ECG)",
+          denialText:
+            "BLUE CROSS BLUE SHIELD — CLAIM DENIAL NOTICE\n" +
+            "Claim #: CLM-8849201 · DOS: January 8, 2026 · CPT: 99214, 93000\n" +
+            "Billed: $485.00\n\n" +
+            "DENIAL: Service not medically necessary.\n" +
+            "CARC 50 · RARC N386 — Documentation does not support medical necessity.\n\n" +
+            "Appeal within 180 days with office notes and letter of medical necessity.",
+          extracted: {
+            payer: "Blue Cross Blue Shield",
+            claimId: "CLM-8849201",
+            dos: "Jan 8, 2026",
+            cpt: "99214, 93000",
+            carc: "50 — Medical necessity",
+            rarc: "N386 — Insufficient documentation",
+            deadline: "Sep 8, 2026 (180 days)",
+            amount: "$485.00",
+            appealLevel: "First level — internal review",
+            policy: "BCBS Medical Policy 2.04.118",
+          },
+          playbook: {
+            id: "bcbs-carc50-em-ecg",
+            version: "v3",
+            title: "BCBS Medical Necessity — Office Visit & Diagnostics",
+            badge: "BCBS · Medical necessity",
+            signals: ["CARC 50", "RARC N386", "CPT 99214", "CPT 93000"],
+            requiredDocs: [
+              "Signed office visit note (date of service)",
+              "ECG report and interpretation",
+              "Letter of medical necessity",
+              "Problem list and clinical history",
+              "Copy of original claim (CMS-1500)",
+              "Copy of denial notice",
+            ],
+            letterFocus:
+              "Presenting symptoms, cardiovascular workup, and why E/M + ECG met medical necessity.",
+            overturnRate: "82%",
+            note: "Pilot outcomes for BCBS med-necessity office visits.",
+          },
+          attachments: [
+            { title: "Signed office visit note", file: "visit_note_2026-01-08.pdf", type: "pdf", source: "athenahealth EHR" },
+            { title: "ECG report & interpretation", file: "ecg_report_93000.pdf", type: "pdf", source: "athenahealth EHR" },
+            { title: "Letter of medical necessity", file: "lmn_draft_chen.pdf", type: "pdf", source: "AppealPilot agent", needsReview: true },
+            { title: "Problem list & clinical history", file: "problem_list_snapshot.pdf", type: "pdf", source: "athenahealth EHR" },
+            { title: "Original claim (CMS-1500)", file: "cms1500_CLM-8849201.pdf", type: "pdf", source: "Practice PM / claims" },
+            { title: "Denial notice", file: "denial_bcbs_mar12.pdf", type: "pdf", source: "Uploaded intake" },
+          ],
+          appealLetter:
+            "RE: First Level Appeal — Claim CLM-8849201 (BCBS)\n\n" +
+            "We request reconsideration of the March 12, 2026 denial for CPT 99214 and 93000 on January 8, 2026. " +
+            "The patient presented with new chest discomfort and risk factors; the E/M visit and ECG were medically necessary " +
+            "to evaluate cardiac etiology per standard of care. CARC 50 / RARC N386 were applied in error. " +
+            "Please reverse the denial and pay $485.00.\n\n" +
+            "Dr. James Chen, MD · Riverside Family Medicine",
+          gatherTasks: [
+            "Loading playbook bcbs-carc50-em-ecg",
+            "Pulling office note and ECG for DOS 01/08/2026",
+            "Drafting letter of medical necessity",
+            "Retrieving CMS-1500 and denial notice",
+          ],
+          queueReason: "Verify med-necessity narrative and ECG attachment before BCBS submit.",
+          analysisGaps: [
+            "CPT 93000 not found in payer claim extract — confirm ECG was on the original CMS-1500",
+          ],
+        },
+        "AP-2026-0038": {
+          caseLabel: "Case type: Prior authorization not on file",
+          denialText:
+            "UNITEDHEALTHCARE — PRIOR AUTHORIZATION DENIAL\n" +
+            "Claim #: UHC-2291044 · DOS: February 14, 2026 · CPT: 73721 (MRI knee w/o contrast)\n" +
+            "Billed: $1,240.00\n\n" +
+            "DENIAL: No prior authorization on file for this service.\n" +
+            "CARC 197 · RARC M86 — Prior auth not obtained.\n\n" +
+            "Appeal with auth records, imaging order, and clinical justification.",
+          extracted: {
+            payer: "UnitedHealthcare",
+            claimId: "UHC-2291044",
+            dos: "Feb 14, 2026",
+            cpt: "73721",
+            carc: "197 — Prior auth absent",
+            rarc: "M86 — No prior authorization",
+            deadline: "May 30, 2026 (60 days)",
+            amount: "$1,240.00",
+            appealLevel: "First level — peer-to-peer available",
+            policy: "UHC Radiology PA Policy 2025.3",
+          },
+          playbook: {
+            id: "uhc-pa-mri-extremity",
+            version: "v2",
+            title: "UHC Prior Auth — MRI Extremity",
+            badge: "UHC · Prior authorization",
+            signals: ["CARC 197", "RARC M86", "CPT 73721", "Imaging"],
+            requiredDocs: [
+              "Prior authorization reference or retro-auth request",
+              "Signed imaging order / prescription",
+              "Clinical note supporting MRI indication",
+              "Conservative therapy documentation",
+              "Denial notice",
+            ],
+            letterFocus:
+              "Document emergent/urgent ordering, retro-auth if applicable, and conservative treatment failure.",
+            overturnRate: "78%",
+            note: "Include auth portal confirmation screenshots when available.",
+          },
+          attachments: [
+            { title: "Avility PA submission record", file: "uhc_pa_portal_2291044.pdf", type: "pdf", source: "Availity / payer portal" },
+            { title: "MRI order (signed)", file: "mri_order_knee_feb14.pdf", type: "pdf", source: "athenahealth EHR" },
+            { title: "Orthopedic clinic note", file: "ortho_note_2026-02-01.pdf", type: "pdf", source: "athenahealth EHR" },
+            { title: "Physical therapy summary", file: "pt_summary_6wks.pdf", type: "pdf", source: "Document vault" },
+            { title: "Appeal letter (retro-auth)", file: "appeal_uhc_pa_draft.pdf", type: "pdf", source: "AppealPilot agent" },
+            { title: "Denial notice", file: "denial_uhc_feb28.pdf", type: "pdf", source: "Uploaded intake" },
+          ],
+          appealLetter:
+            "RE: Appeal — Claim UHC-2291044 (UnitedHealthcare)\n\n" +
+            "Prior authorization was initiated via Avility on February 10, 2026 (reference PA-88721). " +
+            "MRI CPT 73721 on February 14, 2026 was ordered after six weeks of documented conservative therapy " +
+            "for persistent knee instability. We request reversal of CARC 197—auth was pursued and clinical criteria met. " +
+            "Payment requested: $1,240.00.\n\n" +
+            "Riverside Family Medicine · Auth team",
+          gatherTasks: [
+            "Loading playbook uhc-pa-mri-extremity",
+            "Searching Avility for PA submission history",
+            "Pulling imaging order and ortho notes",
+            "Attaching conservative therapy documentation",
+          ],
+          queueReason: "Confirm PA reference PA-88721 appears on portal screenshot packet.",
+          analysisGaps: [
+            "PA reference number not found in denial text — agent inferred PA-88721 from Availity; biller must verify",
+          ],
+        },
+        "AP-2026-0035": {
+          caseLabel: "Case type: Timely filing limit",
+          denialText:
+            "AETNA — TIMELY FILING DENIAL\n" +
+            "Claim #: AET-7712009 · DOS: November 3, 2025 · CPT: 99213\n" +
+            "Billed: $3,200.00 (corrected claim)\n\n" +
+            "DENIAL: Claim received after filing deadline.\n" +
+            "CARC 29 · RARC N30 — Late submission.\n\n" +
+            "Appeal with proof of original timely submission and clearinghouse acknowledgment.",
+          extracted: {
+            payer: "Aetna",
+            claimId: "AET-7712009",
+            dos: "Nov 3, 2025",
+            cpt: "99213",
+            carc: "29 — Timely filing",
+            rarc: "N30 — Late claim",
+            deadline: "Jun 2, 2026 (90 days)",
+            amount: "$3,200.00",
+            appealLevel: "First level — administrative",
+            policy: "Aetna Claims Filing §4.2",
+          },
+          playbook: {
+            id: "aetna-timely-filing",
+            version: "v4",
+            title: "Aetna Timely Filing — Proof of Submission",
+            badge: "Aetna · Timely filing",
+            signals: ["CARC 29", "RARC N30", "Clearinghouse 277", "Corrected claim"],
+            requiredDocs: [
+              "Clearinghouse submission report (original)",
+              "277CA acceptance timestamp",
+              "Corrected claim filing proof (if applicable)",
+              "Payer correspondence showing reprocessing delay",
+              "Copy of denial notice",
+            ],
+            letterFocus:
+              "Prove original claim was filed within contract window; explain payer/system delay if corrected claim.",
+            overturnRate: "81%",
+            note: "Timestamp from Waystar/Change log is critical evidence.",
+          },
+          attachments: [
+            { title: "Waystar submission log", file: "waystar_submit_2025-11-10.pdf", type: "pdf", source: "Practice PM / claims" },
+            { title: "277CA acceptance", file: "277ca_aet_accept.pdf", type: "pdf", source: "Clearinghouse" },
+            { title: "Original CMS-1500 image", file: "cms1500_original_nov.pdf", type: "pdf", source: "Practice PM / claims" },
+            { title: "Payer delay letter", file: "aetna_delay_correspondence.pdf", type: "pdf", source: "Document vault" },
+            { title: "Timely filing appeal letter", file: "appeal_aetna_tf_draft.pdf", type: "pdf", source: "AppealPilot agent" },
+          ],
+          appealLetter:
+            "RE: Timely Filing Appeal — Claim AET-7712009 (Aetna)\n\n" +
+            "The original claim for DOS November 3, 2025 was electronically submitted November 10, 2025 " +
+            "with clearinghouse acceptance confirmation (277CA attached). Aetna's denial under CARC 29 is incorrect. " +
+            "We respectfully request reprocessing and payment of $3,200.00.\n\n" +
+            "Riverside Family Medicine · Billing",
+          gatherTasks: [
+            "Loading playbook aetna-timely-filing",
+            "Pulling Waystar submission logs for Nov 2025",
+            "Retrieving 277CA payer acceptance",
+            "Drafting administrative timely-filing letter",
+          ],
+          queueReason: "MD sign-off not required—verify 277CA timestamp matches DOS window.",
+          analysisGaps: [
+            "Clearinghouse acceptance date missing from denial — agent matched Waystar log to claim; confirm timestamp",
+          ],
+        },
+        "AP-2026-0031": {
+          caseLabel: "Case type: LCD / coverage criteria not met",
+          denialText:
+            "MEDICARE — CLAIM DENIAL\n" +
+            "Claim #: MED-5588120 · DOS: December 2, 2025 · CPT: 83880 (BNP assay)\n" +
+            "Billed: $890.00\n\n" +
+            "DENIAL: Not covered — LCD criteria not met.\n" +
+            "CARC 96 · RARC N386 — Non-covered per local coverage determination.\n\n" +
+            "Appeal with LCD-linked diagnosis and supporting clinical findings.",
+          extracted: {
+            payer: "Medicare",
+            claimId: "MED-5588120",
+            dos: "Dec 2, 2025",
+            cpt: "83880",
+            carc: "96 — Non-covered",
+            rarc: "N386 — LCD not met",
+            deadline: "May 28, 2026 (120 days)",
+            amount: "$890.00",
+            appealLevel: "Redetermination (CMS-20027)",
+            policy: "LCD L35049 — Natriuretic peptide testing",
+          },
+          playbook: {
+            id: "medicare-lcd-bnp",
+            version: "v1",
+            title: "Medicare LCD — BNP Testing Coverage",
+            badge: "Medicare · LCD coverage",
+            signals: ["CARC 96", "LCD L35049", "CPT 83880", "ICD heart failure"],
+            requiredDocs: [
+              "Office note linking diagnosis to LCD indications",
+              "Problem list with CHF / dyspnea documentation",
+              "Lab medical necessity statement",
+              "CMS-1500 / claim form",
+              "Denial / RA notice",
+            ],
+            letterFocus:
+              "Map ICD-10 and symptoms to LCD L35049 bullet points; cite dyspnea/CHF management rationale.",
+            overturnRate: "76%",
+            note: "Redetermination form CMS-20027 bundled in export.",
+          },
+          attachments: [
+            { title: "Office note (Dec 2, 2025)", file: "note_dec02_chf.pdf", type: "pdf", source: "athenahealth EHR" },
+            { title: "Problem list & active diagnoses", file: "dx_list_chf_i50.pdf", type: "pdf", source: "athenahealth EHR" },
+            { title: "LCD L35049 citation sheet", file: "lcd_l35049_summary.pdf", type: "pdf", source: "AppealPilot agent" },
+            { title: "Lab requisition", file: "bnp_lab_req.pdf", type: "pdf", source: "athenahealth EHR" },
+            { title: "CMS-1500", file: "cms1500_med_5588120.pdf", type: "pdf", source: "Practice PM / claims" },
+            { title: "Medicare denial notice", file: "denial_medicare_ra.pdf", type: "pdf", source: "Uploaded intake" },
+          ],
+          appealLetter:
+            "RE: Medicare Redetermination — Claim MED-5588120\n\n" +
+            "BNP testing (CPT 83880) on December 2, 2025 was reasonable and necessary for management of " +
+            "documented heart failure (I50.9) with acute dyspnea. LCD L35049 criteria are satisfied as outlined in the attached note. " +
+            "We request overturn of CARC 96 and payment of $890.00.\n\n" +
+            "Riverside Family Medicine",
+          gatherTasks: [
+            "Loading playbook medicare-lcd-bnp",
+            "Extracting CHF/dyspnea documentation from chart",
+            "Generating LCD criteria mapping sheet",
+            "Assembling CMS redetermination packet",
+          ],
+          queueReason: "Ready for Medicare portal upload—LCD mapping attached.",
+          analysisGaps: [
+            "Primary ICD-10 not mapped to LCD L35049 in denial — agent linked CHF diagnosis from chart",
+          ],
+        },
+        "AP-2026-0029": {
+          caseLabel: "Case type: Bundled / mutually exclusive",
+          denialText:
+            "CIGNA — CLAIM ADJUSTMENT\n" +
+            "Claim #: CIG-3301988 · DOS: January 22, 2026 · CPT: 11102, 11104\n" +
+            "Billed: $675.00 (component denied)\n\n" +
+            "DENIAL: Mutually exclusive procedures; same session.\n" +
+            "CARC 97 · RARC M15 — Payment included in allowance for another service.\n\n" +
+            "Appeal with operative report showing distinct sites/specimens.",
+          extracted: {
+            payer: "Cigna",
+            claimId: "CIG-3301988",
+            dos: "Jan 22, 2026",
+            cpt: "11102, 11104",
+            carc: "97 — Bundled / inclusive",
+            rarc: "M15 — Mutually exclusive",
+            deadline: "May 29, 2026 (60 days)",
+            amount: "$675.00",
+            appealLevel: "First level — medical review",
+            policy: "Cigna Surgical Bundling Policy",
+          },
+          playbook: {
+            id: "cigna-bundling-skin",
+            version: "v2",
+            title: "Cigna Bundling — Distinct Skin Procedures",
+            badge: "Cigna · Bundling",
+            signals: ["CARC 97", "RARC M15", "CPT 11102", "CPT 11104", "Modifier 59"],
+            requiredDocs: [
+              "Operative / procedure note with distinct sites",
+              "Pathology reports per specimen",
+              "Illustration or description of separate lesions",
+              "Original claim with modifiers",
+              "Denial notice",
+            ],
+            letterFocus:
+              "Demonstrate separate lesions/locations; justify modifiers and distinct sessions per CCI edits.",
+            overturnRate: "79%",
+            note: "Attach lesion diagram from note when available.",
+          },
+          attachments: [
+            { title: "Procedure note (two sites)", file: "proc_note_two_lesions.pdf", type: "pdf", source: "athenahealth EHR" },
+            { title: "Pathology — specimen A", file: "path_spec_a.pdf", type: "pdf", source: "athenahealth EHR" },
+            { title: "Pathology — specimen B", file: "path_spec_b.pdf", type: "pdf", source: "athenahealth EHR" },
+            { title: "Lesion site diagram", file: "lesion_diagram_jan22.pdf", type: "pdf", source: "AppealPilot agent" },
+            { title: "Denial notice", file: "denial_cigna_jan30.pdf", type: "pdf", source: "Uploaded intake" },
+          ],
+          appealLetter:
+            "RE: Appeal — Claim CIG-3301988 (Cigna)\n\n" +
+            "CPT 11102 and 11104 on January 22, 2026 represent distinct punch biopsies from separate anatomical sites " +
+            "(documented in attached operative note and pathology). CARC 97 / RARC M15 are inappropriate. " +
+            "Please pay the denied component of $675.00.\n\n" +
+            "Riverside Dermatology · Riverside Family Medicine",
+          gatherTasks: [
+            "Loading playbook cigna-bundling-skin",
+            "Pulling procedure note and dual pathology reports",
+            "Generating lesion site diagram from note",
+            "Validating modifier narrative for appeal",
+          ],
+          queueReason: "Analyzing denial—distinct site documentation required in letter.",
+          analysisGaps: [
+            "Modifier 59 not on original claim extract — agent will cite distinct anatomical sites in letter",
+          ],
+        },
+        "AP-2026-0024": {
+          caseLabel: "Case type: Experimental / investigational",
+          denialText:
+            "HUMANA — NON-COVERED SERVICE\n" +
+            "Claim #: HUM-9021140 · DOS: October 18, 2025 · CPT: 0232T (PRP injection)\n" +
+            "Billed: $2,100.00\n\n" +
+            "DENIAL: Experimental/investigational — not a covered benefit.\n" +
+            "CARC 96 · RARC N130 — Policy excludes procedure.\n\n" +
+            "Appeal with literature, prior conservative treatment, and medical necessity.",
+          extracted: {
+            payer: "Humana",
+            claimId: "HUM-9021140",
+            dos: "Oct 18, 2025",
+            cpt: "0232T",
+            carc: "96 — Non-covered",
+            rarc: "N130 — Investigational",
+            deadline: "Jun 15, 2026 (180 days)",
+            amount: "$2,100.00",
+            appealLevel: "First level — clinical review",
+            policy: "Humana Medical Policy #128",
+          },
+          playbook: {
+            id: "humana-experimental-prp",
+            version: "v1",
+            title: "Humana — PRP Not Experimental Appeal",
+            badge: "Humana · Investigational",
+            signals: ["CARC 96", "RARC N130", "CPT 0232T", "Orthopedic"],
+            requiredDocs: [
+              "Six-week conservative treatment records",
+              "Peer-reviewed literature summary",
+              "Procedure note with diagnosis",
+              "Letter of medical necessity",
+              "Denial notice",
+            ],
+            letterFocus:
+              "Argue standard-of-care status for diagnosis; cite guidelines and failed conservative therapy.",
+            overturnRate: "74%",
+            note: "Investigational denials—playbook flags for physician review.",
+          },
+          attachments: [
+            { title: "Conservative therapy timeline", file: "conservative_tx_timeline.pdf", type: "pdf", source: "athenahealth EHR" },
+            { title: "Literature summary (PRP knee OA)", file: "literature_prp_summary.pdf", type: "pdf", source: "AppealPilot agent" },
+            { title: "Procedure note", file: "prp_procedure_oct18.pdf", type: "pdf", source: "athenahealth EHR" },
+            { title: "Letter of medical necessity", file: "lmn_prp_humana.pdf", type: "pdf", source: "AppealPilot agent", needsReview: true },
+            { title: "Humana denial notice", file: "denial_humana_oct.pdf", type: "pdf", source: "Uploaded intake" },
+          ],
+          appealLetter:
+            "RE: Appeal — Claim HUM-9021140 (Humana)\n\n" +
+            "PRP injection (0232T) on October 18, 2025 was medically necessary after documented failure of " +
+            "conservative management for knee osteoarthritis. Attached literature supports use in this clinical context. " +
+            "The service is not investigational for this member. We request payment of $2,100.00.\n\n" +
+            "Dr. James Chen, MD",
+          gatherTasks: [
+            "Loading playbook humana-experimental-prp",
+            "Compiling conservative therapy documentation",
+            "Generating literature summary packet",
+            "Drafting LMN for physician sign-off",
+          ],
+          queueReason: "New intake—upload denial and confirm DOS before analyze.",
+          analysisGaps: [
+            "Conservative therapy duration not stated in denial — agent pulled 6-week PT timeline from chart",
+          ],
+        },
+        "AP-2026-0020": {
+          caseLabel: "Case type: Coordination of benefits (secondary)",
+          denialText:
+            "BCBS SECONDARY — COB DENIAL\n" +
+            "Claim #: BCBS2-441002 · DOS: September 9, 2025 · CPT: 99214\n" +
+            "Billed: $430.00\n\n" +
+            "DENIAL: Primary payer payment information missing / COB incomplete.\n" +
+            "CARC 22 · RARC N4 — Secondary claim requires primary EOB.\n\n" +
+            "Appeal with primary EOB and COB update.",
+          extracted: {
+            payer: "BCBS (secondary)",
+            claimId: "BCBS2-441002",
+            dos: "Sep 9, 2025",
+            cpt: "99214",
+            carc: "22 — COB",
+            rarc: "N4 — Primary EOB required",
+            deadline: "Jul 1, 2026",
+            amount: "$430.00",
+            appealLevel: "Administrative COB correction",
+            policy: "BCBS Secondary Billing Guide",
+          },
+          playbook: {
+            id: "bcbs-secondary-cob",
+            version: "v2",
+            title: "BCBS Secondary — COB / Primary EOB",
+            badge: "BCBS · Coordination of benefits",
+            signals: ["CARC 22", "RARC N4", "Secondary", "Primary EOB"],
+            requiredDocs: [
+              "Primary payer EOB (front & back)",
+              "Primary payment ledger",
+              "Updated COB on file confirmation",
+              "Secondary CMS-1500",
+              "Denial notice",
+            ],
+            letterFocus:
+              "Show primary allowed/paid amounts and remaining patient responsibility for secondary billing.",
+            overturnRate: "84%",
+            note: "Often resolved with EOB attachment only.",
+          },
+          attachments: [
+            { title: "Medicare primary EOB", file: "medicare_eob_sep09.pdf", type: "pdf", source: "Document vault" },
+            { title: "Primary remittance advice", file: "era_primary_sep.pdf", type: "pdf", source: "Practice PM / claims" },
+            { title: "COB update confirmation", file: "cob_update_bcbs.pdf", type: "pdf", source: "Payer portal" },
+            { title: "Secondary CMS-1500", file: "cms1500_secondary.pdf", type: "pdf", source: "Practice PM / claims" },
+            { title: "Denial notice", file: "denial_bcbs2_cob.pdf", type: "pdf", source: "Uploaded intake" },
+          ],
+          appealLetter:
+            "RE: COB Appeal — Claim BCBS2-441002\n\n" +
+            "Primary Medicare EOB for DOS September 9, 2025 is attached. Remaining balance of $430.00 is " +
+            "the secondary liability per COB. Please reprocess and pay in accordance with secondary policy.\n\n" +
+            "Riverside Family Medicine · Billing",
+          gatherTasks: [
+            "Loading playbook bcbs-secondary-cob",
+            "Retrieving Medicare primary EOB",
+            "Verifying COB on file with BCBS",
+            "Packaging secondary rebill documentation",
+          ],
+          queueReason: "Submitted—awaiting payer (demo: open to view COB packet).",
+          closedOutcome: {
+            status: "overturned",
+            statusLabel: "Overturned — paid in full",
+            badge: "Overturned",
+            title: "Denial overturned — paid in full",
+            recoveredAmount: 430,
+            submittedDate: "Apr 8, 2026",
+            resolvedDate: "May 12, 2026",
+            daysToResolution: 34,
+            payerNote:
+              "BCBS secondary reprocessed the claim per attached Medicare primary EOB. Paid $430.00 in full — COB balance satisfied.",
+          },
+        },
+        "AP-2026-0018": {
+          caseLabel: "Case type: Missing referral (Tricare)",
+          denialText:
+            "TRICARE — REFERRAL DENIAL\n" +
+            "Claim #: TRI-1182090 · DOS: March 1, 2026 · CPT: 99244 (specialty consult)\n" +
+            "Billed: $1,580.00\n\n" +
+            "DENIAL: Referral not on file for specialty care.\n" +
+            "CARC 26 · RARC MA13 — Missing referral/authorization.\n\n" +
+            "Appeal with referral order and PCM attestation.",
+          extracted: {
+            payer: "Tricare",
+            claimId: "TRI-1182090",
+            dos: "Mar 1, 2026",
+            cpt: "99244",
+            carc: "26 — Missing referral",
+            rarc: "MA13 — Referral absent",
+            deadline: "May 31, 2026 (60 days)",
+            amount: "$1,580.00",
+            appealLevel: "First level — West region",
+            policy: "Tricare Referral Requirements",
+          },
+          playbook: {
+            id: "tricare-referral-specialty",
+            version: "v1",
+            title: "Tricare — Specialty Referral on File",
+            badge: "Tricare · Referral",
+            signals: ["CARC 26", "RARC MA13", "CPT 99244", "PCM referral"],
+            requiredDocs: [
+              "Signed referral order",
+              "PCM note authorizing specialty consult",
+              "Specialist consult report",
+              "Referral registry screenshot (if available)",
+              "Denial notice",
+            ],
+            letterFocus:
+              "Prove referral existed prior to DOS; include PCM attestation and referral number.",
+            overturnRate: "80%",
+            note: "Check HNFS/Regional referral portal for confirmation.",
+          },
+          attachments: [
+            { title: "Referral order (Feb 18, 2026)", file: "referral_cardiology_feb18.pdf", type: "pdf", source: "athenahealth EHR" },
+            { title: "PCM authorization note", file: "pcm_note_referral.pdf", type: "pdf", source: "athenahealth EHR" },
+            { title: "Specialist consult report", file: "consult_report_mar01.pdf", type: "pdf", source: "athenahealth EHR" },
+            { title: "Tricare Referral Registry", file: "tricare_ref_registry.png", type: "img", source: "Payer portal" },
+            { title: "Appeal letter", file: "appeal_tricare_ref_draft.pdf", type: "pdf", source: "AppealPilot agent" },
+            { title: "Denial notice", file: "denial_tricare_mar10.pdf", type: "pdf", source: "Uploaded intake" },
+          ],
+          appealLetter:
+            "RE: Appeal — Claim TRI-1182090 (Tricare)\n\n" +
+            "Referral REF-2026-4418 for cardiology was issued February 18, 2026 prior to the March 1, 2026 consult. " +
+            "Attached are the signed referral, PCM note, and registry confirmation. CARC 26 was applied in error. " +
+            "Please pay $1,580.00.\n\n" +
+            "Riverside Family Medicine",
+          gatherTasks: [
+            "Loading playbook tricare-referral-specialty",
+            "Pulling referral order and PCM authorization",
+            "Fetching Tricare referral registry confirmation",
+            "Drafting referral substantiation letter",
+          ],
+          queueReason: "Ready to submit—referral REF-2026-4418 cited in letter.",
+          analysisGaps: [
+            "Referral number not found in denial text — agent matched REF-2026-4418 from Tricare registry",
+          ],
+        },
+      };
+
+      var REVIEW_PREFLIGHT = {
+        "AP-2026-0038": {
+          agent: [
+            "Claim #, DOS, and CPT 73721 match the denial",
+            "PA portal record attached to packet",
+            "Appeal letter cites CARC 197 / prior authorization",
+            "Conservative therapy documentation present and dated",
+          ],
+          human: ["I confirm the PA reference is correct for this member"],
+        },
+        "AP-2026-0035": {
+          agent: [
+            "277CA / Waystar timestamp proves timely submission",
+            "DOS and claim # match Aetna denial",
+            "Appeal letter references CARC 29 (timely filing only)",
+            "All 5 attachments match playbook requirements",
+          ],
+          human: [
+            "I attest that the clinical facts and documentation in this appeal are accurate",
+            "I authorize release of this timely-filing packet for payer submission",
+          ],
+        },
+        "AP-2026-0031": {
+          agent: [
+            "LCD L35049 criteria mapped to chart diagnoses",
+            "CHF / dyspnea documented on DOS Dec 2, 2025",
+            "CMS-1500 and Medicare RA notice attached",
+            "Redetermination letter formatted for CMS-20027",
+          ],
+          human: ["I authorize export to Medicare portal today"],
+        },
+        "AP-2026-0018": {
+          agent: [
+            "Referral REF-2026-4418 cited and matches DOS Mar 1, 2026",
+            "Referral order and PCM note attached",
+            "Appeal letter addresses CARC 26 / missing referral",
+            "Tricare registry screenshot included",
+          ],
+          human: ["I approve submitting this packet to Tricare"],
+        },
+      };
+
+      var pendingChangesCaseId = null;
+
+      function getPreflight(caseId, reviewType) {
+        if (REVIEW_PREFLIGHT[caseId]) {
+          return REVIEW_PREFLIGHT[caseId];
+        }
+        var profile = getCaseProfile(caseId);
+        var human =
+          reviewType === "md"
+            ? ["Physician sign-off on clinical content is obtained"]
+            : reviewType === "ready"
+              ? ["I authorize payer submission of this packet"]
+              : ["I approve submitting this appeal to the payer"];
+        return {
+          agent: [
+            "Claim # and date of service match the denial",
+            "Appeal letter addresses listed CARC / RARC codes",
+            "All " +
+              getCaseAttachments(caseId).length +
+              " required attachments are in the packet",
+            "Playbook " + profile.playbook.id + " requirements satisfied",
+          ],
+          human: human,
+        };
+      }
+
+      function getHumanCheckItems(caseId, reviewType) {
+        return getPreflight(caseId, reviewType).human;
+      }
+
+      function getReviewCheckState(caseId, length) {
+        var checks = getCaseProgress(caseId).reviewChecks || [];
+        var out = [];
+        for (var i = 0; i < length; i++) {
+          out.push(!!checks[i]);
+        }
+        return out;
+      }
+
+      function getCaseProfile(caseId) {
+        return CASE_PROFILES[caseId] || CASE_PROFILES["AP-2026-0042"];
+      }
+
+      function getCaseAttachments(caseId) {
+        var prog = getCaseProgress(caseId);
+        if (prog.attachments != null) {
+          return prog.attachments;
+        }
+        return getCaseProfile(caseId).attachments.slice();
+      }
+
+      function ensureAttachmentOverrides(caseId) {
+        if (getCaseProgress(caseId).attachments == null) {
+          saveCaseProgress(caseId, {
+            attachments: getCaseProfile(caseId).attachments.slice(),
+          });
+        }
+      }
+
+      function setCaseAttachments(caseId, attachments) {
+        saveCaseProgress(caseId, { attachments: attachments });
+      }
+
+      function slugifyFilename(title) {
+        return (
+          title
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "_")
+            .replace(/^_|_$/g, "") || "document"
+        ) + ".pdf";
+      }
+
+      function removeCaseAttachment(caseId, index) {
+        ensureAttachmentOverrides(caseId);
+        var list = getCaseAttachments(caseId).slice();
+        if (index < 0 || index >= list.length) return;
+        var removed = list[index];
+        list.splice(index, 1);
+        setCaseAttachments(caseId, list);
+        logAudit(caseId, "Removed attachment: " + removed.title, "user");
+        refreshAttachmentUI();
+        showToast("Removed \"" + removed.title + "\" from packet.");
+      }
+
+      function addCaseAttachment(caseId, attachment) {
+        ensureAttachmentOverrides(caseId);
+        var list = getCaseAttachments(caseId).slice();
+        list.push(attachment);
+        setCaseAttachments(caseId, list);
+        logAudit(caseId, "Added attachment: " + attachment.title, "user");
+        refreshAttachmentUI();
+        showToast("Added \"" + attachment.title + "\" to packet.");
+      }
+
+      function refreshAttachmentUI() {
+        var caseId = $("case-id").textContent;
+        renderDraft();
+        var row = findDashboardCase(caseId);
+        if (row) {
+          applyCaseMeta(row, getCaseProgress(caseId));
+        }
+        if (pendingExportCaseId === caseId) {
+          openExportModal(caseId);
+        }
+      }
+
+      function openAttachModal() {
+        $("attach-title").value = "";
+        $("attach-filename").value = "";
+        $("attach-modal").classList.add("open");
+        $("attach-title").focus();
+      }
+
+      function closeAttachModal() {
+        $("attach-modal").classList.remove("open");
+      }
+
+      function submitAttachModal() {
+        var title = $("attach-title").value.trim();
+        if (!title) {
+          showToast("Enter a document title.");
+          $("attach-title").focus();
+          return;
+        }
+        var filename = $("attach-filename").value.trim() || slugifyFilename(title);
+        addCaseAttachment($("case-id").textContent, {
+          title: title,
+          file: filename,
+          type: "pdf",
+          source: "Manual upload",
+        });
+        closeAttachModal();
+      }
+
+      function getActiveProfile() {
+        return getCaseProfile($("case-id").textContent);
+      }
+
+      function allReviewChecksComplete(caseId, reviewType) {
+        var items = getHumanCheckItems(caseId, reviewType);
+        var checks = getReviewCheckState(caseId, items.length);
+        return items.every(function (_, i) {
+          return checks[i];
+        });
+      }
+
+      function updateApproveButtonState(caseId, reviewType) {
+        var btn = $("btn-approve");
+        if (!btn) return;
+        var done = allReviewChecksComplete(caseId, reviewType);
+        btn.disabled = !done;
+        btn.title = done
+          ? ""
+          : "Confirm the item(s) above to approve submission";
+      }
+
+      function showDraftFeedback(prog) {
+        var fb = $("draft-feedback");
+        if (prog.reviewFeedback) {
+          fb.style.display = "block";
+          $("draft-feedback-text").textContent = prog.reviewFeedback;
+        } else {
+          fb.style.display = "none";
+        }
+      }
+
+      function openChangesModal(caseId) {
+        pendingChangesCaseId = caseId;
+        $("changes-comment").value = "";
+        $("changes-modal").classList.add("open");
+        $("changes-comment").focus();
+      }
+
+      function closeChangesModal() {
+        pendingChangesCaseId = null;
+        $("changes-modal").classList.remove("open");
+      }
+
+      function loadCaseIntake(caseId) {
+        var profile = getCaseProfile(caseId);
+        $("denial-input").value = profile.denialText;
+        $("denial-input").dataset.loadedCase = caseId;
+        if ($("intake-case-type")) {
+          $("intake-case-type").textContent = profile.caseLabel;
+        }
+      }
+
+      var PROGRESS_KEY = "appealpilot_case_progress";
+      var AUDIT_KEY = "appealpilot_audit_log";
+      var OUTCOMES_KEY = "appealpilot_outcomes";
+      var progressStore = sessionStorage;
+      var caseProgressMemory = {};
+      var STEP_ORDER = ["intake", "analyze", "gather", "draft", "review"];
+
+      var OUTCOMES_BASE = {
+        recovered: 12400,
+        overturnRate: 79,
+        submitted: 3,
+        avgMinutesSaved: 38,
+      };
+
+      var AUDIT_SEED = [
+        {
+          at: "8:45 AM",
+          caseId: "AP-2026-0020",
+          text: "Payer overturned denial — $430.00 paid in full (34 days)",
+          actor: "system",
+        },
+        {
+          at: "9:12 AM",
+          caseId: "AP-2026-0020",
+          text: "Appeal submitted to BCBS secondary — awaiting payer response",
+          actor: "system",
+        },
+        {
+          at: "10:04 AM",
+          caseId: "AP-2026-0031",
+          text: "Agent pre-flight 4/4 passed · ready for biller confirmation",
+          actor: "agent",
+        },
+        {
+          at: "11:30 AM",
+          caseId: "AP-2026-0038",
+          text: "Packet queued for biller review (UnitedHealthcare prior auth)",
+          actor: "user",
+        },
+      ];
+
+      var DASHBOARD_CASES = [
+        {
+          id: "AP-2026-0042",
+          payer: "Blue Cross Blue Shield",
+          amount: 485,
+          deadline: "Sep 8, 2026",
+          daysLeft: 104,
+          urgency: "ok",
+        },
+        {
+          id: "AP-2026-0038",
+          payer: "UnitedHealthcare",
+          amount: 1240,
+          deadline: "May 30, 2026",
+          daysLeft: 3,
+          urgency: "critical",
+        },
+        {
+          id: "AP-2026-0035",
+          payer: "Aetna",
+          amount: 3200,
+          deadline: "Jun 2, 2026",
+          daysLeft: 6,
+          urgency: "warn",
+        },
+        {
+          id: "AP-2026-0031",
+          payer: "Medicare",
+          amount: 890,
+          deadline: "May 28, 2026",
+          daysLeft: 1,
+          urgency: "critical",
+        },
+        {
+          id: "AP-2026-0029",
+          payer: "Cigna",
+          amount: 675,
+          deadline: "May 29, 2026",
+          daysLeft: 2,
+          urgency: "critical",
+        },
+        {
+          id: "AP-2026-0024",
+          payer: "Humana",
+          amount: 2100,
+          deadline: "Jun 15, 2026",
+          daysLeft: 19,
+          urgency: "ok",
+        },
+        {
+          id: "AP-2026-0020",
+          payer: "BCBS (secondary)",
+          amount: 430,
+          deadline: "Jul 1, 2026",
+          daysLeft: 35,
+          urgency: "neutral",
+        },
+        {
+          id: "AP-2026-0018",
+          payer: "Tricare",
+          amount: 1580,
+          deadline: "May 31, 2026",
+          daysLeft: 4,
+          urgency: "warn",
+        },
+      ];
+
+      var REVIEW_QUEUE = [
+        {
+          id: "AP-2026-0038",
+          payer: "UnitedHealthcare",
+          amount: 1240,
+          deadline: "May 30, 2026",
+          daysLeft: 3,
+          assignedTo: "S. Martinez (you)",
+          assigneeYou: true,
+          type: "biller",
+          typeLabel: "Biller review",
+          reason: CASE_PROFILES["AP-2026-0038"].queueReason,
+          filter: ["all", "mine", "biller"],
+        },
+        {
+          id: "AP-2026-0035",
+          payer: "Aetna",
+          amount: 3200,
+          deadline: "Jun 2, 2026",
+          daysLeft: 6,
+          assignedTo: "Dr. James Chen",
+          assigneeYou: false,
+          type: "md",
+          typeLabel: "MD sign-off",
+          reason: CASE_PROFILES["AP-2026-0035"].queueReason,
+          filter: ["all", "md"],
+        },
+        {
+          id: "AP-2026-0031",
+          payer: "Medicare",
+          amount: 890,
+          deadline: "May 28, 2026",
+          daysLeft: 1,
+          assignedTo: "S. Martinez (you)",
+          assigneeYou: true,
+          type: "ready",
+          typeLabel: "Ready to submit",
+          reason: CASE_PROFILES["AP-2026-0031"].queueReason,
+          filter: ["all", "mine", "ready"],
+        },
+        {
+          id: "AP-2026-0018",
+          payer: "Tricare",
+          amount: 1580,
+          deadline: "May 31, 2026",
+          daysLeft: 4,
+          assignedTo: "L. Okonkwo",
+          assigneeYou: false,
+          type: "biller",
+          typeLabel: "Biller review",
+          reason: CASE_PROFILES["AP-2026-0018"].queueReason,
+          filter: ["all", "biller"],
+        },
+      ];
+
+      var RESOLVED_APPEALS = [
+        {
+          id: "AP-2026-0020",
+          payer: "BCBS (secondary)",
+          denialType: "Coordination of benefits",
+          status: "overturned",
+          statusLabel: "Overturned — paid in full",
+          badge: "Overturned",
+          title: "Denial overturned — paid in full",
+          amountAtStake: 430,
+          recoveredAmount: 430,
+          submittedDate: "Apr 8, 2026",
+          resolvedDate: "May 12, 2026",
+          daysToResolution: 34,
+          minutesSaved: 38,
+          manualMinutes: 45,
+          payerNote:
+            "BCBS secondary reprocessed the claim per attached Medicare primary EOB. Paid $430.00 in full — COB balance satisfied.",
+        },
+        {
+          id: "AP-2026-0014",
+          payer: "UnitedHealthcare",
+          denialType: "Prior authorization",
+          status: "overturned",
+          statusLabel: "Overturned — paid in full",
+          badge: "Overturned",
+          title: "Denial overturned — paid in full",
+          amountAtStake: 890,
+          recoveredAmount: 890,
+          submittedDate: "Mar 3, 2026",
+          resolvedDate: "Mar 31, 2026",
+          daysToResolution: 28,
+          minutesSaved: 41,
+          manualMinutes: 45,
+          payerNote:
+            "Retro-authorization accepted. UHC paid $890.00 for MRI knee — CARC 197 reversed.",
+        },
+        {
+          id: "AP-2026-0011",
+          payer: "Aetna",
+          denialType: "Timely filing",
+          status: "partial",
+          statusLabel: "Partial pay — $1,850 of $3,200",
+          badge: "Partial pay",
+          title: "Partial overturn — contracted rate applied",
+          amountAtStake: 3200,
+          recoveredAmount: 1850,
+          submittedDate: "Feb 10, 2026",
+          resolvedDate: "Apr 3, 2026",
+          daysToResolution: 52,
+          minutesSaved: 35,
+          manualMinutes: 45,
+          payerNote:
+            "Aetna acknowledged timely submission proof. Paid at contracted rate ($1,850) — balance written off per policy.",
+        },
+        {
+          id: "AP-2026-0009",
+          payer: "Medicare",
+          denialType: "LCD / medical necessity",
+          status: "overturned",
+          statusLabel: "Overturned — paid in full",
+          badge: "Overturned",
+          title: "Redetermination granted",
+          amountAtStake: 1200,
+          recoveredAmount: 1200,
+          submittedDate: "Jan 15, 2026",
+          resolvedDate: "Feb 25, 2026",
+          daysToResolution: 41,
+          minutesSaved: 40,
+          manualMinutes: 45,
+          payerNote:
+            "Medicare redetermination overturned CARC 96. BNP assay paid $1,200.00 — LCD criteria met.",
+        },
+        {
+          id: "AP-2026-0006",
+          payer: "Cigna",
+          denialType: "Bundled services",
+          status: "upheld",
+          statusLabel: "Denial upheld — $0 recovered",
+          badge: "Upheld",
+          title: "Final denial — bundling sustained",
+          amountAtStake: 520,
+          recoveredAmount: 0,
+          submittedDate: "Dec 20, 2025",
+          resolvedDate: "Jan 27, 2026",
+          daysToResolution: 38,
+          minutesSaved: 36,
+          manualMinutes: 45,
+          payerNote:
+            "Cigna upheld CARC 97 after peer review. Distinct-site documentation insufficient — $0 recovered.",
+        },
+        {
+          id: "AP-2026-0003",
+          payer: "Humana",
+          denialType: "Investigational",
+          status: "overturned",
+          statusLabel: "Overturned — paid in full",
+          badge: "Overturned",
+          title: "Clinical review overturned non-covered denial",
+          amountAtStake: 2100,
+          recoveredAmount: 1680,
+          submittedDate: "Nov 8, 2025",
+          resolvedDate: "Jan 8, 2026",
+          daysToResolution: 61,
+          minutesSaved: 42,
+          manualMinutes: 45,
+          payerNote:
+            "Humana clinical review overturned investigational denial. Paid $1,680.00 at allowed amount for PRP injection.",
+        },
+      ];
+
+      var AWAITING_PAYER_SEED = [
+        {
+          id: "AP-2026-0027",
+          payer: "Medicare",
+          denialType: "LCD / medical necessity",
+          amount: 760,
+          submittedDate: "May 2, 2026",
+          daysInFlight: 25,
+          daysLeftOnClock: 20,
+        },
+        {
+          id: "AP-2026-0022",
+          payer: "Blue Cross Blue Shield",
+          denialType: "Medical necessity (E/M)",
+          amount: 540,
+          submittedDate: "Apr 18, 2026",
+          daysInFlight: 39,
+          daysLeftOnClock: 6,
+        },
+      ];
+
+      var TOUR_STEPS = [
+        {
+          id: "open-case",
+          label: "Open critical case AP-2026-0038",
+          hint: "Deadlines → click the UHC row (3 days left)",
+        },
+        {
+          id: "analyze",
+          label: "Analyze the denial",
+          hint: "Click Analyze denial on the intake step",
+        },
+        {
+          id: "workflow",
+          label: "Gather attachments & draft letter",
+          hint: "Click through gather and Generate appeal letter on each screen",
+        },
+        {
+          id: "edit-letter",
+          label: "Edit the appeal letter",
+          hint: "Change a sentence on the draft step",
+        },
+        {
+          id: "approve",
+          label: "Approve in review queue",
+          hint: "Send to review → confirm checkbox → Approve",
+        },
+        {
+          id: "export",
+          label: "Preview PDF & mark submitted",
+          hint: "Export modal → Mark submitted to payer",
+        },
+        {
+          id: "resolutions",
+          label: "Check Resolutions ROI",
+          hint: "Resolutions tab → click a resolved case",
+        },
+      ];
+
+      var currentStep = "intake";
+      var activeFilter = "all";
+      var activeResolutionFilter = "all";
+      var activeQueueFilter = "all";
+      var selectedQueueId = null;
+      var currentView = "dashboard";
+      var tourActive = false;
+      var tourDone = {};
+      var tourLetterEdited = false;
+      var pendingExportCaseId = null;
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function formatMoney(n) {
+        return "$" + n.toLocaleString();
+      }
+
+      function showPanel(id) {
+        document.querySelectorAll(".panel").forEach(function (p) {
+          p.classList.remove("visible");
+        });
+        $(id).classList.add("visible");
+      }
+
+      function setView(mode) {
+        currentView = mode;
+        document.body.classList.toggle("mode-case", mode === "case");
+        $("nav-dashboard").classList.toggle("active", mode === "dashboard");
+        $("nav-awaiting").classList.toggle("active", mode === "awaiting");
+        $("nav-resolutions").classList.toggle("active", mode === "resolutions");
+        $("nav-review-queue").classList.toggle("active", mode === "review-queue");
+      }
+
+      function syncQueueSidebar() {
+        $("dash-sidebar-queue").textContent = String(REVIEW_QUEUE.length);
+      }
+
+      function loadOutcomes() {
+        try {
+          return JSON.parse(progressStore.getItem(OUTCOMES_KEY)) || {
+            recoveredBonus: 0,
+            submittedBonus: 0,
+          };
+        } catch (e) {
+          return { recoveredBonus: 0, submittedBonus: 0 };
+        }
+      }
+
+      function saveOutcomes(updates) {
+        var o = Object.assign({}, loadOutcomes(), updates);
+        progressStore.setItem(OUTCOMES_KEY, JSON.stringify(o));
+      }
+
+      function loadAuditLog() {
+        try {
+          var log = JSON.parse(progressStore.getItem(AUDIT_KEY));
+          if (log && log.length) return log;
+        } catch (e) {}
+        progressStore.setItem(AUDIT_KEY, JSON.stringify(AUDIT_SEED.slice()));
+        return AUDIT_SEED.slice();
+      }
+
+      function logAudit(caseId, text, actor) {
+        var log = loadAuditLog();
+        var now = new Date();
+        log.unshift({
+          at: now.toLocaleTimeString([], {
+            hour: "numeric",
+            minute: "2-digit",
+          }),
+          caseId: caseId,
+          text: text,
+          actor: actor || "agent",
+        });
+        if (log.length > 30) log = log.slice(0, 30);
+        progressStore.setItem(AUDIT_KEY, JSON.stringify(log));
+        if ($("audit-log")) renderAuditLog($("audit-log"), log);
+        renderCaseAudit(caseId);
+      }
+
+      function auditItemHtml(entry) {
+        return (
+          "<li><span class=\"audit-time\">" +
+          entry.at +
+          '</span><span class="audit-body"><span class="audit-actor ' +
+          entry.actor +
+          '">' +
+          entry.actor +
+          "</span><strong>" +
+          entry.caseId +
+          "</strong> · " +
+          entry.text +
+          "</span></li>"
+        );
+      }
+
+      function renderAuditLog(el, log) {
+        if (!el) return;
+        log = log || loadAuditLog();
+        el.innerHTML = log.length
+          ? log.map(auditItemHtml).join("")
+          : '<li><span class="audit-body" style="color:var(--muted)">No activity yet — run a case to populate the log.</span></li>';
+      }
+
+      function renderCaseAudit(caseId) {
+        var wrap = $("case-audit-wrap");
+        var el = $("case-audit-log");
+        if (!wrap || !el || !caseId) return;
+        var log = loadAuditLog().filter(function (e) {
+          return e.caseId === caseId;
+        });
+        wrap.style.display = log.length ? "block" : "none";
+        renderAuditLog(el, log.length ? log : null);
+        if (!log.length) {
+          el.innerHTML =
+            '<li><span class="audit-body" style="color:var(--muted)">No activity on this case yet.</span></li>';
+        }
+      }
+
+      function renderOutcomesStrip() {
+        var o = loadOutcomes();
+        var recovered = OUTCOMES_BASE.recovered + (o.recoveredBonus || 0);
+        var submitted =
+          OUTCOMES_BASE.submitted + (o.submittedBonus || 0);
+        $("outcomes-strip").innerHTML =
+          '<div class="outcome-item"><div class="outcome-value success">' +
+          formatMoney(recovered) +
+          '</div><div class="outcome-label">Recovered (pilot YTD)</div></div>' +
+          '<div class="outcome-item"><div class="outcome-value">' +
+          OUTCOMES_BASE.overturnRate +
+          '%</div><div class="outcome-label">Overturn rate (pilot)</div></div>' +
+          '<div class="outcome-item"><div class="outcome-value">' +
+          submitted +
+          '</div><div class="outcome-label">Appeals submitted</div></div>' +
+          '<div class="outcome-item"><div class="outcome-value">~' +
+          OUTCOMES_BASE.avgMinutesSaved +
+          ' min</div><div class="outcome-label">Avg. time saved vs manual</div></div>';
+      }
+
+      function recordApprovalOutcome(caseId) {
+        var dash = findDashboardCase(caseId);
+        if (!dash) return;
+        var o = loadOutcomes();
+        saveOutcomes({
+          recoveredBonus: (o.recoveredBonus || 0) + dash.amount,
+        });
+      }
+
+      function recordSubmissionOutcome() {
+        var o = loadOutcomes();
+        saveOutcomes({
+          submittedBonus: (o.submittedBonus || 0) + 1,
+        });
+      }
+
+      function timeSavedMessage() {
+        return (
+          "~" +
+          OUTCOMES_BASE.avgMinutesSaved +
+          " min saved vs manual (industry avg ~45 min)"
+        );
+      }
+
+      function showTimeSavedToast(prefix) {
+        var msg = prefix ? prefix + " · " + timeSavedMessage() : timeSavedMessage();
+        showToast(msg);
+      }
+
+      function renderGapBanner() {
+        var banner = $("gap-banner");
+        if (!banner) return;
+        var gaps = getActiveProfile().analysisGaps || [];
+        if (!gaps.length) {
+          banner.style.display = "none";
+          banner.innerHTML = "";
+          return;
+        }
+        banner.style.display = "block";
+        banner.innerHTML =
+          "<strong>Agent flagged " +
+          gaps.length +
+          " gap" +
+          (gaps.length === 1 ? "" : "s") +
+          " — biller review recommended</strong><ul>" +
+          gaps
+            .map(function (g) {
+              return "<li>" + g + "</li>";
+            })
+            .join("") +
+          "</ul>";
+      }
+
+      function getLetterText(caseId) {
+        var prog = getCaseProgress(caseId);
+        if (prog.letterDraft != null && prog.letterDraft !== "") {
+          return prog.letterDraft;
+        }
+        return getCaseProfile(caseId).appealLetter;
+      }
+
+      function bindLetterEditor() {
+        var el = $("appeal-letter");
+        if (!el || el.dataset.bound) return;
+        el.dataset.bound = "1";
+        el.addEventListener("input", function () {
+          saveCaseProgress($("case-id").textContent, {
+            letterDraft: el.value,
+          });
+          if (!tourLetterEdited) {
+            tourLetterEdited = true;
+            completeTourStep("edit-letter");
+          }
+        });
+      }
+
+      function renderSubmittedView(caseRow, prog) {
+        var profile = getCaseProfile(caseRow.id);
+        $("submitted-fields").innerHTML =
+          '<div class="field"><label>Case</label><span>' +
+          caseRow.id +
+          '</span></div><div class="field"><label>Payer</label><span>' +
+          profile.extracted.payer +
+          '</span></div><div class="field"><label>Amount at stake</label><span>' +
+          profile.extracted.amount +
+          '</span></div><div class="field"><label>Status</label><span class="status-pill ready">Awaiting payer</span></div><div class="field"><label>Response window</label><span>45 days from submission</span></div><div class="field wide"><label>Next step</label><span>AppealPilot will log overturn, partial pay, or upheld denial when the payer responds</span></div>';
+        $("submitted-time-saved").innerHTML =
+          "<strong>" +
+          timeSavedMessage() +
+          "</strong> on this appeal packet.";
+        if (prog.submittedMessage) {
+          $("submitted-banner-text").textContent = prog.submittedMessage;
+        }
+      }
+
+      function showClosedCase(caseRow, outcome) {
+        var resolution = findResolution(caseRow.id);
+        $("case-id").textContent = caseRow.id;
+        renderCaseAudit(caseRow.id);
+        setView("case");
+        setStep("closed");
+        setStatus(outcome.statusLabel, "ready");
+        $("meta-payer").textContent = resolution
+          ? resolution.payer
+          : getCaseProfile(caseRow.id).extracted.payer;
+        $("meta-deadline").textContent = caseRow.deadline;
+        $("meta-amount").textContent = formatMoney(outcome.recoveredAmount);
+        $("meta-attachments").textContent = "Resolved";
+
+        var hero = $("outcome-hero");
+        hero.className = "outcome-hero " + outcome.status;
+        $("outcome-badge").textContent = outcome.badge;
+        $("outcome-title").textContent = outcome.title;
+        $("outcome-amount").textContent = formatMoney(outcome.recoveredAmount);
+        var timeSavedHtml = outcome.minutesSaved
+          ? '<div class="field"><label>Time saved</label><span>~' +
+            outcome.minutesSaved +
+            " min vs ~" +
+            (outcome.manualMinutes || 45) +
+            " min manual</span></div>"
+          : "";
+        $("outcome-timeline").innerHTML =
+          '<div class="field"><label>Submitted</label><span>' +
+          outcome.submittedDate +
+          '</span></div><div class="field"><label>Resolved</label><span>' +
+          outcome.resolvedDate +
+          '</span></div><div class="field"><label>Days to outcome</label><span>' +
+          outcome.daysToResolution +
+          " days</span></div>" +
+          timeSavedHtml;
+        $("outcome-payer-note").textContent = outcome.payerNote;
+        showPanel("panel-outcome");
+      }
+
+      function markCaseSubmitted(caseId) {
+        var dash = findDashboardCase(caseId);
+        var profile = getCaseProfile(caseId);
+        var now = new Date();
+        saveCaseProgress(caseId, {
+          step: "submitted",
+          gatherDone: true,
+          reviewFeedback: null,
+          submittedDate: now.toLocaleDateString([], {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          }),
+          daysInFlight: 1,
+          daysLeftOnClock: 44,
+          submittedMessage:
+            "Appeal for " +
+            profile.extracted.payer +
+            " marked submitted. AppealPilot is tracking the 45-day payer response window.",
+        });
+        if (dash) dash.urgency = "neutral";
+        recordSubmissionOutcome();
+        logAudit(caseId, "Appeal packet exported · marked submitted to payer", "user");
+        logAudit(caseId, "Awaiting payer response (45-day clock)", "system");
+        showTimeSavedToast("Submitted to payer");
+        completeTourStep("export");
+        closeExportModal();
+        if (dash) {
+          showCaseAtStep(dash, getCaseProgress(caseId));
+        }
+        renderDashboard();
+        renderAwaitingPayer();
+      }
+
+      function getAllAwaitingPayer() {
+        var list = AWAITING_PAYER_SEED.slice();
+        DASHBOARD_CASES.forEach(function (c) {
+          var prog = getCaseProgress(c.id);
+          if (prog.step !== "submitted") return;
+          if (
+            list.some(function (x) {
+              return x.id === c.id;
+            })
+          ) {
+            return;
+          }
+          var profile = getCaseProfile(c.id);
+          list.push({
+            id: c.id,
+            payer: profile.extracted.payer,
+            denialType: profile.caseLabel.replace("Case type: ", ""),
+            amount: c.amount,
+            submittedDate: prog.submittedDate || "Today (demo)",
+            daysInFlight: prog.daysInFlight || 1,
+            daysLeftOnClock: prog.daysLeftOnClock || 44,
+          });
+        });
+        return list;
+      }
+
+      function goToAwaitingPayer() {
+        setView("awaiting");
+        showPanel("panel-awaiting");
+        renderAwaitingPayer();
+      }
+
+      function openAwaitingCase(item) {
+        var dash = findDashboardCase(item.id);
+        if (dash && getCaseProgress(item.id).step === "submitted") {
+          showCaseAtStep(dash, getCaseProgress(item.id));
+          return;
+        }
+        $("case-id").textContent = item.id;
+        renderCaseAudit(item.id);
+        setView("case");
+        setStep("submitted");
+        setStatus("Awaiting payer response", "ready");
+        $("meta-payer").textContent = item.payer;
+        $("meta-deadline").textContent = "45-day payer clock";
+        $("meta-amount").textContent = formatMoney(item.amount);
+        $("meta-attachments").textContent = "Submitted";
+        $("submitted-fields").innerHTML =
+          '<div class="field"><label>Case</label><span>' +
+          item.id +
+          '</span></div><div class="field"><label>Payer</label><span>' +
+          item.payer +
+          '</span></div><div class="field"><label>Denial type</label><span>' +
+          item.denialType +
+          '</span></div><div class="field"><label>Amount at stake</label><span>' +
+          formatMoney(item.amount) +
+          '</span></div><div class="field"><label>Submitted</label><span>' +
+          item.submittedDate +
+          '</span></div><div class="field"><label>Days in flight</label><span>' +
+          item.daysInFlight +
+          ' days</span></div><div class="field"><label>Response clock</label><span>' +
+          item.daysLeftOnClock +
+          ' days remaining (45-day window)</span></div><div class="field wide"><label>Status</label><span class="status-pill ready">Awaiting payer determination</span></div>';
+        $("submitted-time-saved").innerHTML =
+          "<strong>" +
+          timeSavedMessage() +
+          "</strong> when this packet was submitted.";
+        $("submitted-banner-text").textContent =
+          "Appeal submitted " +
+          item.submittedDate +
+          ". AppealPilot is tracking the payer response window (" +
+          item.daysLeftOnClock +
+          " days left on 45-day clock).";
+        showPanel("panel-submitted");
+      }
+
+      function renderAwaitingPayer() {
+        var list = getAllAwaitingPayer();
+        var totalAtStake = list.reduce(function (sum, item) {
+          return sum + item.amount;
+        }, 0);
+        var urgent = list.filter(function (item) {
+          return item.daysLeftOnClock <= 7;
+        }).length;
+        var avgFlight = list.length
+          ? Math.round(
+              list.reduce(function (sum, item) {
+                return sum + item.daysInFlight;
+              }, 0) / list.length
+            )
+          : 0;
+
+        $("await-stats").innerHTML =
+          '<div class="dash-stat"><div class="value">' +
+          list.length +
+          '</div><div class="label">Awaiting payer</div></div>' +
+          '<div class="dash-stat"><div class="value">' +
+          formatMoney(totalAtStake) +
+          '</div><div class="label">$ pending determination</div></div>' +
+          '<div class="dash-stat"><div class="value">' +
+          avgFlight +
+          'd</div><div class="label">Avg. days in flight</div></div>' +
+          '<div class="dash-stat critical"><div class="value">' +
+          urgent +
+          '</div><div class="label">Clock ≤ 7 days</div></div>';
+
+        if (!list.length) {
+          $("await-tbody").innerHTML =
+            '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">No appeals awaiting payer — mark a case submitted from Review &amp; export to see it here.</td></tr>';
+          return;
+        }
+
+        $("await-tbody").innerHTML = list
+          .sort(function (a, b) {
+            return a.daysLeftOnClock - b.daysLeftOnClock;
+          })
+          .map(function (item) {
+            var clockClass =
+              item.daysLeftOnClock <= 7
+                ? "critical"
+                : item.daysLeftOnClock <= 14
+                  ? "warn"
+                  : "";
+            return (
+              '<tr data-await="' +
+              item.id +
+              '"><td><span class="case-link">' +
+              item.id +
+              "</span></td><td>" +
+              item.payer +
+              '</td><td class="amount">' +
+              formatMoney(item.amount) +
+              "</td><td>" +
+              item.submittedDate +
+              "</td><td>" +
+              item.daysInFlight +
+              "d</td><td class=\"days-left " +
+              clockClass +
+              '">' +
+              item.daysLeftOnClock +
+              "d</td><td><span class=\"status-pill ready\">Awaiting payer</span></td></tr>"
+            );
+          })
+          .join("");
+
+        document.querySelectorAll("#await-tbody tr[data-await]").forEach(function (row) {
+          row.onclick = function () {
+            var id = row.getAttribute("data-await");
+            var item = getAllAwaitingPayer().find(function (x) {
+              return x.id === id;
+            });
+            if (item) openAwaitingCase(item);
+          };
+        });
+      }
+
+      function openExportModal(caseId) {
+        pendingExportCaseId = caseId;
+        $("export-letter-preview").textContent = getLetterText(caseId);
+        $("export-attach-list").innerHTML = getCaseAttachments(caseId)
+          .map(function (a) {
+            return (
+              "<li><strong>" +
+              a.title +
+              "</strong> · " +
+              a.file +
+              " <span style=\"color:var(--muted)\">(" +
+              a.source +
+              ")</span></li>"
+            );
+          })
+          .join("");
+        $("export-modal").classList.add("open");
+      }
+
+      function closeExportModal() {
+        pendingExportCaseId = null;
+        $("export-modal").classList.remove("open");
+      }
+
+      function renderTourPanel() {
+        var stepsEl = $("tour-steps");
+        if (!stepsEl) return;
+        var nextIdx = -1;
+        stepsEl.innerHTML = TOUR_STEPS.map(function (step, idx) {
+          var done = !!tourDone[step.id];
+          if (!done && nextIdx === -1) nextIdx = idx;
+          var cls = done ? "done" : idx === nextIdx && tourActive ? "active" : "";
+          return (
+            '<li class="' +
+            cls +
+            '"><span class="tour-check" aria-hidden="true">' +
+            (done ? "✓" : idx + 1) +
+            '</span><span><strong>' +
+            step.label +
+            "</strong><br /><span style=\"color:var(--muted);font-weight:400\">" +
+            step.hint +
+            "</span></span></li>"
+          );
+        }).join("");
+        var doneCount = TOUR_STEPS.filter(function (s) {
+          return tourDone[s.id];
+        }).length;
+        $("tour-foot").textContent =
+          doneCount === TOUR_STEPS.length
+            ? "Tour complete — you're ready to demo AppealPilot."
+            : doneCount +
+              " of " +
+              TOUR_STEPS.length +
+              " complete · follow the highlighted step.";
+      }
+
+      function startTour() {
+        tourActive = true;
+        tourDone = {};
+        tourLetterEdited = false;
+        $("tour-panel").classList.add("open");
+        renderTourPanel();
+        goToDashboard();
+        showToast("Tour started — open AP-2026-0038 from the deadline dashboard.");
+      }
+
+      function closeTour() {
+        tourActive = false;
+        $("tour-panel").classList.remove("open");
+        $("tour-panel").classList.remove("dragging");
+      }
+
+      function initTourDrag() {
+        var panel = $("tour-panel");
+        var handle = $("tour-drag-handle");
+        if (!panel || !handle) return;
+
+        var dragging = false;
+        var offsetX = 0;
+        var offsetY = 0;
+
+        function clampPosition(left, top) {
+          var margin = 8;
+          var maxX = window.innerWidth - panel.offsetWidth - margin;
+          var maxY = window.innerHeight - panel.offsetHeight - margin;
+          return {
+            left: Math.max(margin, Math.min(left, maxX)),
+            top: Math.max(margin, Math.min(top, maxY)),
+          };
+        }
+
+        function setPanelPosition(left, top) {
+          var pos = clampPosition(left, top);
+          panel.style.left = pos.left + "px";
+          panel.style.top = pos.top + "px";
+          panel.style.right = "auto";
+          panel.style.bottom = "auto";
+        }
+
+        function startDrag(clientX, clientY, target) {
+          if (target.closest(".tour-close")) return;
+          dragging = true;
+          panel.classList.add("dragging");
+          var rect = panel.getBoundingClientRect();
+          offsetX = clientX - rect.left;
+          offsetY = clientY - rect.top;
+          panel.style.right = "auto";
+          panel.style.bottom = "auto";
+          panel.style.left = rect.left + "px";
+          panel.style.top = rect.top + "px";
+        }
+
+        function moveDrag(clientX, clientY) {
+          if (!dragging) return;
+          setPanelPosition(clientX - offsetX, clientY - offsetY);
+        }
+
+        function endDrag() {
+          dragging = false;
+          panel.classList.remove("dragging");
+        }
+
+        handle.addEventListener("mousedown", function (e) {
+          startDrag(e.clientX, e.clientY, e.target);
+          e.preventDefault();
+        });
+
+        window.addEventListener("mousemove", function (e) {
+          moveDrag(e.clientX, e.clientY);
+        });
+
+        window.addEventListener("mouseup", endDrag);
+
+        handle.addEventListener(
+          "touchstart",
+          function (e) {
+            if (!e.touches.length) return;
+            startDrag(e.touches[0].clientX, e.touches[0].clientY, e.target);
+          },
+          { passive: true }
+        );
+
+        window.addEventListener(
+          "touchmove",
+          function (e) {
+            if (!dragging || !e.touches.length) return;
+            moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+            e.preventDefault();
+          },
+          { passive: false }
+        );
+
+        window.addEventListener("touchend", endDrag);
+      }
+
+      function completeTourStep(stepId) {
+        if (!tourActive || tourDone[stepId]) return;
+        tourDone[stepId] = true;
+        renderTourPanel();
+        var allDone = TOUR_STEPS.every(function (s) {
+          return tourDone[s.id];
+        });
+        if (allDone) {
+          showToast("Demo tour complete — you're ready to pitch AppealPilot.");
+        }
+      }
+
+      function loadAllProgress() {
+        return caseProgressMemory;
+      }
+
+      function getCaseProgress(caseId) {
+        var saved = loadAllProgress()[caseId];
+        return (
+          saved || {
+            step: "intake",
+            gatherDone: false,
+            reviewChecks: [],
+            reviewFeedback: null,
+            letterDraft: null,
+            attachments: null,
+          }
+        );
+      }
+
+      function saveCaseProgress(caseId, updates) {
+        caseProgressMemory[caseId] = Object.assign(
+          {},
+          getCaseProgress(caseId),
+          updates
+        );
+        if (currentView === "dashboard") renderDashboard();
+        if (currentView === "awaiting") renderAwaitingPayer();
+      }
+
+      function clearCaseProgress(caseId) {
+        delete caseProgressMemory[caseId];
+        if (currentView === "dashboard") renderDashboard();
+        if (currentView === "awaiting") renderAwaitingPayer();
+      }
+
+      function getStatusLabel(caseId) {
+        var profile = getCaseProfile(caseId);
+        if (profile.closedOutcome) {
+          if (profile.closedOutcome.status === "overturned") {
+            return "Overturned — paid";
+          }
+          if (profile.closedOutcome.status === "partial") {
+            return "Partial pay";
+          }
+          if (profile.closedOutcome.status === "upheld") {
+            return "Denial upheld";
+          }
+        }
+        var p = getCaseProgress(caseId);
+        if (p.step === "submitted") return "Submitted — awaiting payer";
+        if (p.step === "intake") return "New — intake needed";
+        if (p.step === "analyze") return "Analysis complete — gather next";
+        if (p.step === "gather" && !p.gatherDone) {
+          return "Attachment gathering started";
+        }
+        if (p.step === "gather" && p.gatherDone) {
+          return "Attachments gathered — draft next";
+        }
+        if (p.step === "draft") return "Draft ready — needs review";
+        if (p.step === "review") return "Ready to export";
+        return "In progress";
+      }
+
+      function caseMatchesFilter(c, filter) {
+        var p = getCaseProgress(c.id);
+        if (filter === "all") return true;
+        if (filter === "critical") return c.daysLeft <= 3;
+        if (filter === "week") return c.daysLeft <= 7;
+        if (filter === "ready") return p.step === "review";
+        return true;
+      }
+
+      function applyCaseMeta(caseRow, prog) {
+        var profile = getCaseProfile(caseRow.id);
+        var attachCount = getCaseAttachments(caseRow.id).length;
+        $("meta-deadline").textContent = caseRow.deadline;
+        if (prog.step === "submitted") {
+          $("meta-payer").textContent = profile.extracted.payer;
+          $("meta-amount").textContent = profile.extracted.amount;
+          $("meta-attachments").textContent = attachCount + " · submitted";
+        } else if (STEP_ORDER.indexOf(prog.step) >= STEP_ORDER.indexOf("analyze")) {
+          $("meta-payer").textContent = profile.extracted.payer;
+          $("meta-amount").textContent = profile.extracted.amount;
+          if (prog.gatherDone || STEP_ORDER.indexOf(prog.step) > STEP_ORDER.indexOf("gather")) {
+            $("meta-attachments").textContent =
+              attachCount + " of " + attachCount + " gathered";
+          } else if (prog.step === "gather") {
+            $("meta-attachments").textContent = "Gathering…";
+          } else {
+            $("meta-attachments").textContent = "—";
+          }
+        } else {
+          $("meta-payer").textContent = "—";
+          $("meta-amount").textContent = formatMoney(caseRow.amount);
+          $("meta-attachments").textContent = "—";
+        }
+      }
+
+      function statusForStep(prog) {
+        if (prog.step === "submitted") {
+          return ["Awaiting payer response", "ready"];
+        }
+        if (prog.step === "intake") return ["Awaiting intake", ""];
+        if (prog.step === "analyze") return ["Analysis complete", "ready"];
+        if (prog.step === "gather") {
+          return prog.gatherDone
+            ? ["Attachments gathered", "ready"]
+            : ["Gathering attachments…", ""];
+        }
+        if (prog.step === "draft") return ["Draft ready", "ready"];
+        if (prog.step === "review") return ["Ready to submit", "ready"];
+        return ["In progress", ""];
+      }
+
+      function resetGatherUI() {
+        $("attach-list").innerHTML = "";
+        $("gather-pct").textContent = "0%";
+        $("gather-bar").style.width = "0%";
+        $("gather-actions").style.display = "none";
+        $("gather-start").style.display = "block";
+      }
+
+      function restoreGatherComplete() {
+        var list = $("attach-list");
+        list.innerHTML = getCaseAttachments($("case-id").textContent).map(function (a) {
+          return attachItemHtml(a, "done");
+        }).join("");
+        list.querySelectorAll(".attach-item").forEach(function (item) {
+          item.classList.add("visible");
+        });
+        $("gather-pct").textContent = "100%";
+        $("gather-bar").style.width = "100%";
+        $("gather-actions").style.display = "flex";
+        $("gather-start").style.display = "none";
+      }
+
+      function runAttachmentAgent() {
+        var caseId = $("case-id").textContent;
+        saveCaseProgress(caseId, { step: "gather", gatherDone: false });
+        setStatus("Preparing attachment gather…", "");
+        var profile = getCaseProfile(caseId);
+        runLoading(profile.gatherTasks, function () {
+          setStep("gather");
+          showPanel("panel-gather");
+          renderFields();
+          resetGatherUI();
+          setStatus("Ready to gather attachments", "");
+          logAudit(
+            caseId,
+            "Attachment agent ready — connected to EHR and document vault",
+            "agent"
+          );
+        });
+      }
+
+      function startAttachmentGather() {
+        $("gather-start").style.display = "none";
+        setStatus("Gathering attachments…", "");
+        animateGather();
+      }
+
+      function showCaseAtStep(caseRow, prog) {
+        $("case-id").textContent = caseRow.id;
+        renderCaseAudit(caseRow.id);
+        setView("case");
+        setStep(prog.step);
+        var st = statusForStep(prog);
+        setStatus(st[0], st[1]);
+        applyCaseMeta(caseRow, prog);
+
+        if (prog.step === "intake") {
+          loadCaseIntake(caseRow.id);
+        }
+
+        if (prog.step === "intake") {
+          $("playbook-panel").innerHTML = "";
+          $("gather-playbook-banner").style.display = "none";
+          showPanel("panel-intake");
+          return;
+        }
+
+        if (STEP_ORDER.indexOf(prog.step) >= STEP_ORDER.indexOf("analyze")) {
+          renderFields();
+        }
+
+        if (prog.step === "analyze") {
+          showPanel("panel-analyze");
+          return;
+        }
+
+        if (prog.step === "gather") {
+          showPanel("panel-gather");
+          if (prog.gatherDone) {
+            restoreGatherComplete();
+          } else {
+            resetGatherUI();
+          }
+          return;
+        }
+
+        if (prog.step === "draft") {
+          renderDraft();
+          showDraftFeedback(prog);
+          showPanel("panel-draft");
+          return;
+        }
+
+        if (prog.step === "review") {
+          renderDraft();
+          showPanel("panel-review");
+          return;
+        }
+
+        if (prog.step === "submitted") {
+          renderSubmittedView(caseRow, prog);
+          showPanel("panel-submitted");
+        }
+      }
+
+      function goToDashboard() {
+        setView("dashboard");
+        showPanel("panel-dashboard");
+        renderDashboard();
+      }
+
+      function goToResolutions() {
+        setView("resolutions");
+        showPanel("panel-resolutions");
+        renderResolutions();
+        completeTourStep("resolutions");
+      }
+
+      function findResolution(id) {
+        return RESOLVED_APPEALS.find(function (r) {
+          return r.id === id;
+        });
+      }
+
+      function resolutionToOutcome(r) {
+        return {
+          status: r.status,
+          statusLabel: r.statusLabel,
+          badge: r.badge,
+          title: r.title,
+          recoveredAmount: r.recoveredAmount,
+          submittedDate: r.submittedDate,
+          resolvedDate: r.resolvedDate,
+          daysToResolution: r.daysToResolution,
+          minutesSaved: r.minutesSaved,
+          manualMinutes: r.manualMinutes,
+          payerNote: r.payerNote,
+        };
+      }
+
+      function openResolution(item) {
+        var dash = findDashboardCase(item.id);
+        var caseRow = dash || {
+          id: item.id,
+          payer: item.payer,
+          amount: item.amountAtStake,
+          deadline: "—",
+          daysLeft: 0,
+          urgency: "neutral",
+        };
+        showClosedCase(caseRow, resolutionToOutcome(item));
+      }
+
+      function resolutionMatchesFilter(r, filter) {
+        if (filter === "all") return true;
+        return r.status === filter;
+      }
+
+      function resolutionStatusLabel(status) {
+        if (status === "overturned") return "Overturned";
+        if (status === "partial") return "Partial pay";
+        if (status === "upheld") return "Upheld";
+        return status;
+      }
+
+      function renderResolutions() {
+        var filtered = RESOLVED_APPEALS.filter(function (r) {
+          return resolutionMatchesFilter(r, activeResolutionFilter);
+        });
+        var totalRecovered = RESOLVED_APPEALS.reduce(function (sum, r) {
+          return sum + r.recoveredAmount;
+        }, 0);
+        var overturned = RESOLVED_APPEALS.filter(function (r) {
+          return r.status === "overturned";
+        }).length;
+        var partial = RESOLVED_APPEALS.filter(function (r) {
+          return r.status === "partial";
+        }).length;
+        var upheld = RESOLVED_APPEALS.filter(function (r) {
+          return r.status === "upheld";
+        }).length;
+        var avgDays = Math.round(
+          RESOLVED_APPEALS.reduce(function (sum, r) {
+            return sum + r.daysToResolution;
+          }, 0) / RESOLVED_APPEALS.length
+        );
+        var totalMinutesSaved = RESOLVED_APPEALS.reduce(function (sum, r) {
+          return sum + r.minutesSaved;
+        }, 0);
+        var avgMinutesSaved = Math.round(
+          totalMinutesSaved / RESOLVED_APPEALS.length
+        );
+        var overturnRate = Math.round(
+          (RESOLVED_APPEALS.filter(function (r) {
+            return r.recoveredAmount > 0;
+          }).length /
+            RESOLVED_APPEALS.length) *
+            100
+        );
+
+        $("res-stats").innerHTML =
+          '<div class="dash-stat"><div class="value">' +
+          RESOLVED_APPEALS.length +
+          '</div><div class="label">Resolved appeals</div></div>' +
+          '<div class="dash-stat"><div class="value success" style="color:var(--success)">' +
+          formatMoney(totalRecovered) +
+          '</div><div class="label">Total recovered</div></div>' +
+          '<div class="dash-stat"><div class="value">' +
+          avgDays +
+          'd</div><div class="label">Avg. days to resolve</div></div>' +
+          '<div class="dash-stat"><div class="value">' +
+          overturnRate +
+          '%</div><div class="label">Recovery rate (cases)</div></div>';
+
+        $("res-summary-strip").innerHTML =
+          '<div class="outcome-item"><div class="outcome-value success">' +
+          formatMoney(totalRecovered) +
+          '</div><div class="outcome-label">Recovered (resolved cases)</div></div>' +
+          '<div class="outcome-item"><div class="outcome-value">' +
+          overturned +
+          " overturn · " +
+          partial +
+          " partial · " +
+          upheld +
+          ' upheld</div><div class="outcome-label">Outcome mix</div></div>' +
+          '<div class="outcome-item"><div class="outcome-value">~' +
+          totalMinutesSaved +
+          ' min</div><div class="outcome-label">Total biller time saved</div></div>' +
+          '<div class="outcome-item"><div class="outcome-value">~' +
+          avgMinutesSaved +
+          ' min</div><div class="outcome-label">Avg. saved per appeal vs ~45 min manual</div></div>';
+
+        $("res-tbody").innerHTML = filtered
+          .slice()
+          .sort(function (a, b) {
+            return b.daysToResolution - a.daysToResolution;
+          })
+          .map(function (r) {
+            var recoveredClass =
+              r.recoveredAmount > 0 ? "amount recovered" : "amount zero";
+            return (
+              '<tr data-resolution="' +
+              r.id +
+              '"><td><span class="case-link">' +
+              r.id +
+              "</span></td><td>" +
+              r.payer +
+              "</td><td>" +
+              r.denialType +
+              '</td><td class="amount">' +
+              formatMoney(r.amountAtStake) +
+              '</td><td class="' +
+              recoveredClass +
+              '">' +
+              formatMoney(r.recoveredAmount) +
+              "</td><td>" +
+              r.daysToResolution +
+              "d</td><td>~" +
+              r.minutesSaved +
+              " min</td><td><span class=\"resolution " +
+              r.status +
+              '">' +
+              resolutionStatusLabel(r.status) +
+              "</span></td></tr>"
+            );
+          })
+          .join("");
+
+        document.querySelectorAll("#res-tbody tr").forEach(function (row) {
+          row.onclick = function () {
+            var id = row.getAttribute("data-resolution");
+            var item = findResolution(id);
+            if (item) openResolution(item);
+          };
+        });
+      }
+
+      function goToReviewQueue(selectId) {
+        setView("review-queue");
+        showPanel("panel-review-queue");
+        if (selectId) selectedQueueId = selectId;
+        renderReviewQueue();
+      }
+
+      function findQueueItem(id) {
+        return REVIEW_QUEUE.find(function (q) {
+          return q.id === id;
+        });
+      }
+
+      function findDashboardCase(id) {
+        return DASHBOARD_CASES.find(function (c) {
+          return c.id === id;
+        });
+      }
+
+      function renderQueueDetail(item) {
+        var el = $("queue-detail");
+        if (!item) {
+          el.className = "queue-detail empty";
+          el.innerHTML =
+            "Select an appeal to review the packet and approve or request changes.";
+          return;
+        }
+        el.className = "queue-detail";
+        var daysClass =
+          item.daysLeft <= 3 ? "critical" : item.daysLeft <= 7 ? "warn" : "";
+        el.innerHTML =
+          "<h3>" +
+          item.id +
+          "</h3>" +
+          '<p style="margin:0 0 1rem;color:var(--muted);font-size:0.9375rem">' +
+          item.payer +
+          " · " +
+          formatMoney(item.amount) +
+          " at risk</p>" +
+          '<span class="review-tag ' +
+          item.type +
+          '">' +
+          item.typeLabel +
+          "</span>" +
+          '<dl class="detail-grid">' +
+          "<div><dt>Appeal deadline</dt><dd>" +
+          item.deadline +
+          "</dd></div>" +
+          '<div><dt>Days left</dt><dd class="days-left ' +
+          daysClass +
+          '">' +
+          item.daysLeft +
+          " days</dd></div>" +
+          "<div><dt>Assigned to</dt><dd>" +
+          item.assignedTo +
+          "</dd></div>" +
+          "<div><dt>Packet</dt><dd>Letter + " +
+          getCaseAttachments(item.id).length +
+          " docs</dd></div>" +
+          "</dl>" +
+          '<div class="queue-notes">' +
+          item.reason +
+          "</div>";
+
+        var pf = getPreflight(item.id, item.type);
+        var agentListHtml = pf.agent
+          .map(function (label) {
+            return (
+              '<li><span class="pass-icon" aria-hidden="true">✓</span><span>' +
+              label +
+              "</span></li>"
+            );
+          })
+          .join("");
+
+        var humanItems = pf.human;
+        var checkState = getReviewCheckState(item.id, humanItems.length);
+        var isMd = item.type === "md";
+        var humanHeading = isMd ? "Physician attestation" : "Your confirmation";
+        var checkHint = isMd
+          ? "Attest that clinical facts in this packet are accurate before release to the payer."
+          : "Agent verified the packet — confirm above to approve.";
+        var approveLabel = isMd
+          ? "Sign off & release for submit"
+          : item.type === "ready"
+            ? "Approve for payer export"
+            : "Approve";
+        var mdBanner = isMd
+          ? '<div class="md-attestation-banner"><strong>MD sign-off required</strong>This timely-filing appeal needs physician attestation before the billing team may submit to Aetna.</div>'
+          : "";
+        var humanListHtml = humanItems
+          .map(function (label, idx) {
+            return (
+              "<li><input type=\"checkbox\" data-check-idx=\"" +
+              idx +
+              "\" " +
+              (checkState[idx] ? "checked" : "") +
+              " /><span>" +
+              label +
+              "</span></li>"
+            );
+          })
+          .join("");
+
+        el.innerHTML +=
+          '<div class="preflight-agent">' +
+          '<div class="preflight-head"><h4>Agent pre-flight</h4>' +
+          '<span class="preflight-badge">' +
+          pf.agent.length +
+          "/" +
+          pf.agent.length +
+          " passed</span></div>" +
+          '<ul class="preflight-pass-list">' +
+          agentListHtml +
+          "</ul></div>" +
+          mdBanner +
+          '<div class="preflight-human review-checklist">' +
+          "<h4>" +
+          humanHeading +
+          "</h4>" +
+          '<ul id="review-checklist-items">' +
+          humanListHtml +
+          "</ul>" +
+          '<p class="check-hint">' +
+          checkHint +
+          "</p>" +
+          "</div>" +
+          '<div class="review-actions">' +
+          '<button type="button" class="btn btn-success" id="btn-approve" disabled>' +
+          approveLabel +
+          "</button>" +
+          '<button type="button" class="btn btn-danger" id="btn-changes">Request changes</button>' +
+          '<button type="button" class="btn btn-secondary" id="btn-open-case">Open full case</button>' +
+          "</div>";
+
+        document
+          .querySelectorAll("#review-checklist-items input")
+          .forEach(function (box) {
+            box.onchange = function () {
+              var idx = parseInt(box.getAttribute("data-check-idx"), 10);
+              var state = getReviewCheckState(item.id, humanItems.length);
+              state[idx] = box.checked;
+              saveCaseProgress(item.id, { reviewChecks: state });
+              updateApproveButtonState(item.id, item.type);
+            };
+          });
+
+        updateApproveButtonState(item.id, item.type);
+
+        $("btn-approve").onclick = function () {
+          if (!allReviewChecksComplete(item.id, item.type)) {
+            showToast("Confirm the item above before approving.");
+            return;
+          }
+          approveQueueItem(item.id);
+        };
+        $("btn-changes").onclick = function () {
+          openChangesModal(item.id);
+        };
+        $("btn-open-case").onclick = function () {
+          var dash = findDashboardCase(item.id);
+          if (dash) {
+            openCase(dash);
+          } else {
+            openCase({
+              id: item.id,
+              payer: item.payer,
+              amount: item.amount,
+              deadline: item.deadline,
+              daysLeft: item.daysLeft,
+              urgency: "warn",
+            });
+          }
+        };
+      }
+
+      function approveQueueItem(id) {
+        var item = findQueueItem(id);
+        if (!item) return;
+        var dash = findDashboardCase(id);
+        if (dash) {
+          saveCaseProgress(id, {
+            step: "review",
+            gatherDone: true,
+            reviewFeedback: null,
+            reviewChecks: [],
+          });
+        }
+        REVIEW_QUEUE = REVIEW_QUEUE.filter(function (q) {
+          return q.id !== id;
+        });
+        selectedQueueId = REVIEW_QUEUE.length ? REVIEW_QUEUE[0].id : null;
+        recordApprovalOutcome(id);
+        logAudit(
+          id,
+          item.type === "ready"
+            ? "Approved for payer export · packet released"
+            : "Approved by biller · moved to ready to submit",
+          "user"
+        );
+        syncQueueSidebar();
+        renderReviewQueue();
+        renderDashboard();
+        showTimeSavedToast(
+          item.id +
+            (item.type === "md"
+              ? " — physician sign-off recorded"
+              : item.type === "ready"
+                ? " — ready for payer export"
+                : " — moved to ready to submit")
+        );
+        completeTourStep("approve");
+      }
+
+      function requestChanges(id, comment) {
+        var item = findQueueItem(id);
+        if (!item) return;
+        var dash = findDashboardCase(id);
+        var note =
+          (comment && comment.trim()) ||
+          "Reviewer requested changes—see queue notes.";
+        if (dash) {
+          saveCaseProgress(id, {
+            step: "draft",
+            gatherDone: true,
+            reviewFeedback: note,
+            reviewChecks: [],
+          });
+        }
+        REVIEW_QUEUE = REVIEW_QUEUE.filter(function (q) {
+          return q.id !== id;
+        });
+        syncQueueSidebar();
+        closeChangesModal();
+        logAudit(
+          item.id,
+          "Changes requested — returned to draft: " +
+            note.slice(0, 80) +
+            (note.length > 80 ? "…" : ""),
+          "user"
+        );
+        showToast(item.id + ": sent back to draft with your note.");
+        if (dash) {
+          openCase(dash);
+        } else {
+          goToReviewQueue();
+        }
+      }
+
+      function renderReviewQueue() {
+        syncQueueSidebar();
+        var filtered = REVIEW_QUEUE.filter(function (q) {
+          if (activeQueueFilter === "all") return true;
+          if (activeQueueFilter === "mine") return q.assigneeYou;
+          return q.filter.indexOf(activeQueueFilter) !== -1;
+        });
+
+        var mine = REVIEW_QUEUE.filter(function (q) {
+          return q.assigneeYou;
+        }).length;
+        var md = REVIEW_QUEUE.filter(function (q) {
+          return q.type === "md";
+        }).length;
+        var ready = REVIEW_QUEUE.filter(function (q) {
+          return q.type === "ready";
+        }).length;
+
+        $("queue-stats").innerHTML =
+          '<div class="dash-stat"><div class="value">' +
+          REVIEW_QUEUE.length +
+          '</div><div class="label">Pending review</div></div>' +
+          '<div class="dash-stat"><div class="value">' +
+          mine +
+          '</div><div class="label">Assigned to you</div></div>' +
+          '<div class="dash-stat"><div class="value">' +
+          md +
+          '</div><div class="label">Needs MD sign-off</div></div>' +
+          '<div class="dash-stat"><div class="value">' +
+          ready +
+          '</div><div class="label">Ready to submit</div></div>';
+
+        var list = $("queue-list");
+        var empty = $("queue-empty");
+
+        if (filtered.length === 0) {
+          list.innerHTML = "";
+          empty.style.display = "block";
+          renderQueueDetail(null);
+          return;
+        }
+
+        empty.style.display = "none";
+        if (
+          !selectedQueueId ||
+          !filtered.some(function (q) {
+            return q.id === selectedQueueId;
+          })
+        ) {
+          selectedQueueId = filtered[0].id;
+        }
+
+        list.innerHTML = filtered
+          .sort(function (a, b) {
+            return a.daysLeft - b.daysLeft;
+          })
+          .map(function (q) {
+            var sel = q.id === selectedQueueId ? " selected" : "";
+            var daysClass =
+              q.daysLeft <= 3 ? "critical" : q.daysLeft <= 7 ? "warn" : "";
+            return (
+              '<button type="button" class="queue-card' +
+              sel +
+              '" data-qid="' +
+              q.id +
+              '"><div class="queue-card-head"><strong>' +
+              q.id +
+              '</strong><span class="review-tag ' +
+              q.type +
+              '">' +
+              q.typeLabel +
+              '</span></div><p class="meta-line">' +
+              q.payer +
+              " · " +
+              formatMoney(q.amount) +
+              '</p><p class="meta-line">Due ' +
+              q.deadline +
+              ' · <span class="days-left ' +
+              daysClass +
+              '">' +
+              q.daysLeft +
+              "d left</span> · " +
+              q.assignedTo +
+              "</p></button>"
+            );
+          })
+          .join("");
+
+        list.querySelectorAll(".queue-card").forEach(function (card) {
+          card.onclick = function () {
+            selectedQueueId = card.getAttribute("data-qid");
+            renderReviewQueue();
+          };
+        });
+
+        renderQueueDetail(findQueueItem(selectedQueueId));
+      }
+
+      function addToReviewQueue(caseId) {
+        if (findQueueItem(caseId)) return;
+        var dash = findDashboardCase(caseId);
+        if (!dash) return;
+        REVIEW_QUEUE.unshift({
+          id: caseId,
+          payer: dash.payer,
+          amount: dash.amount,
+          deadline: dash.deadline,
+          daysLeft: dash.daysLeft || 30,
+          assignedTo: "S. Martinez (you)",
+          assigneeYou: true,
+          type: "biller",
+          typeLabel: "Biller review",
+          reason: getCaseProfile(caseId).queueReason,
+          filter: ["all", "mine", "biller"],
+        });
+        saveCaseProgress(caseId, { step: "draft", gatherDone: true });
+        syncQueueSidebar();
+      }
+
+      function openCase(caseRow) {
+        if (caseRow.id === "AP-2026-0038") {
+          completeTourStep("open-case");
+        }
+        var resolution = findResolution(caseRow.id);
+        if (resolution) {
+          openResolution(resolution);
+          return;
+        }
+        var profile = getCaseProfile(caseRow.id);
+        if (profile.closedOutcome) {
+          showClosedCase(caseRow, profile.closedOutcome);
+          return;
+        }
+        showCaseAtStep(caseRow, getCaseProgress(caseRow.id));
+      }
+
+      function renderDashboard() {
+        var filtered = DASHBOARD_CASES.filter(function (c) {
+          if (getCaseProfile(c.id).closedOutcome || findResolution(c.id)) {
+            return false;
+          }
+          if (getCaseProgress(c.id).step === "submitted") {
+            return false;
+          }
+          return caseMatchesFilter(c, activeFilter);
+        });
+
+        var critical = DASHBOARD_CASES.filter(function (c) {
+          return c.daysLeft <= 3;
+        }).length;
+        var week = DASHBOARD_CASES.filter(function (c) {
+          return c.daysLeft <= 7;
+        }).length;
+        var atRisk = DASHBOARD_CASES.reduce(function (sum, c) {
+          return c.urgency !== "neutral" ? sum + c.amount : sum;
+        }, 0);
+        var ready = DASHBOARD_CASES.filter(function (c) {
+          return getCaseProgress(c.id).step === "review";
+        }).length;
+
+        $("dash-stats").innerHTML =
+          '<div class="dash-stat critical"><div class="value">' +
+          critical +
+          '</div><div class="label">Critical (≤3 days)</div></div>' +
+          '<div class="dash-stat"><div class="value">' +
+          week +
+          '</div><div class="label">Due within 7 days</div></div>' +
+          '<div class="dash-stat"><div class="value">' +
+          formatMoney(atRisk) +
+          '</div><div class="label">$ at risk (open)</div></div>' +
+          '<div class="dash-stat"><div class="value">' +
+          ready +
+          '</div><div class="label">Ready to submit</div></div>';
+
+        $("dash-sidebar-urgent").textContent = String(week);
+        $("dash-sidebar-risk").textContent = formatMoney(atRisk);
+        $("dash-sidebar-count").textContent = String(
+          DASHBOARD_CASES.filter(function (c) {
+            return (
+              c.urgency !== "neutral" &&
+              !getCaseProfile(c.id).closedOutcome &&
+              !findResolution(c.id)
+            );
+          }).length
+        );
+
+        renderOutcomesStrip();
+        renderAuditLog($("audit-log"));
+
+        $("dash-tbody").innerHTML = filtered
+          .sort(function (a, b) {
+            return a.daysLeft - b.daysLeft;
+          })
+          .map(function (c) {
+            var daysClass =
+              c.daysLeft <= 3 ? "critical" : c.daysLeft <= 7 ? "warn" : "";
+            var closed = getCaseProfile(c.id).closedOutcome;
+            var submitted = getCaseProgress(c.id).step === "submitted";
+            var urgencyLabel = closed
+              ? "Resolved"
+              : submitted || c.urgency === "neutral"
+                ? "Submitted"
+                : c.urgency === "critical"
+                  ? "Critical"
+                  : c.urgency === "warn"
+                    ? "Soon"
+                    : c.urgency === "ok"
+                      ? "On track"
+                      : "Submitted";
+            return (
+              "<tr data-case=\"" +
+              c.id +
+              '"><td><span class="case-link">' +
+              c.id +
+              "</span></td><td>" +
+              c.payer +
+              '</td><td class="amount">' +
+              formatMoney(c.amount) +
+              "</td><td>" +
+              c.deadline +
+              '</td><td class="days-left ' +
+              daysClass +
+              '">' +
+              c.daysLeft +
+              "d</td><td>" +
+              getStatusLabel(c.id) +
+              '</td><td><span class="urgency ' +
+              c.urgency +
+              '">' +
+              urgencyLabel +
+              "</span></td></tr>"
+            );
+          })
+          .join("");
+
+        document.querySelectorAll("#dash-tbody tr").forEach(function (row) {
+          row.onclick = function () {
+            var id = row.getAttribute("data-case");
+            var found = DASHBOARD_CASES.find(function (c) {
+              return c.id === id;
+            });
+            if (found) openCase(found);
+          };
+        });
+      }
+
+      function setStep(step) {
+        currentStep = step;
+        document.querySelectorAll(".steps-list li").forEach(function (li) {
+          var s = li.getAttribute("data-step");
+          li.classList.remove("active", "done");
+          if (step === "submitted" || step === "closed") {
+            li.classList.add("done");
+            return;
+          }
+          var order = ["intake", "analyze", "gather", "draft", "review"];
+          var ci = order.indexOf(currentStep);
+          var si = order.indexOf(s);
+          if (s === step) li.classList.add("active");
+          else if (si < ci) li.classList.add("done");
+        });
+      }
+
+      function updateMeta() {
+        var ex = getActiveProfile().extracted;
+        $("meta-payer").textContent = ex.payer;
+        $("meta-deadline").textContent = ex.deadline;
+        $("meta-amount").textContent = ex.amount;
+      }
+
+      function renderFields() {
+        var ex = getActiveProfile().extracted;
+        var fields = [
+          ["Payer", ex.payer],
+          ["Claim #", ex.claimId],
+          ["Date of service", ex.dos],
+          ["CPT codes", ex.cpt],
+          ["CARC", ex.carc],
+          ["RARC", ex.rarc],
+          ["Appeal deadline", ex.deadline],
+          ["Billed amount", ex.amount],
+          ["Appeal level", ex.appealLevel],
+          ["Policy reference", ex.policy, true],
+        ];
+        $("fields-grid").innerHTML = fields
+          .map(function (f) {
+            return (
+              '<div class="field' +
+              (f[2] ? " wide" : "") +
+              '"><label>' +
+              f[0] +
+              '</label><span>' +
+              f[1] +
+              "</span></div>"
+            );
+          })
+          .join("");
+        renderPlaybook();
+        renderGapBanner();
+      }
+
+      function renderPlaybook() {
+        var p = getActiveProfile().playbook;
+        $("playbook-panel").innerHTML =
+          '<div class="playbook-card">' +
+          '<div class="playbook-card-head"><h3>Playbook matched</h3>' +
+          '<span class="playbook-match-badge">98% match</span></div>' +
+          "<p class=\"playbook-title\">" +
+          p.title +
+          "</p>" +
+          '<p class="playbook-version">Playbook ID: ' +
+          p.id +
+          " · " +
+          p.version +
+          " · " +
+          p.badge +
+          "</p>" +
+          '<div class="playbook-signals">' +
+          p.signals
+            .map(function (s) {
+              return "<span>" + s + "</span>";
+            })
+            .join("") +
+          "</div>" +
+          '<div class="playbook-grid">' +
+          "<div><h4>Required attachments (agent will gather)</h4><ul>" +
+          p.requiredDocs
+            .map(function (d) {
+              return "<li>" + d + "</li>";
+            })
+            .join("") +
+          "</ul></div>" +
+          "<div><h4>Appeal letter focus</h4><p>" +
+          p.letterFocus +
+          "</p></div>" +
+          "</div>" +
+          '<p class="playbook-stat"><strong>' +
+          p.overturnRate +
+          "</strong> historical overturn rate in pilot for this playbook · " +
+          p.note +
+          "</p></div>";
+
+        var banner = $("gather-playbook-banner");
+        banner.style.display = "block";
+        banner.textContent =
+          "Following playbook: " + p.title + " (" + p.version + ")";
+      }
+
+      function attachItemHtml(a, status) {
+        var statusClass = status === "gathering" ? "gathering" : a.needsReview ? "needs-review" : "done";
+        var statusText =
+          status === "gathering"
+            ? "Gathering…"
+            : a.needsReview
+              ? "Needs sign-off"
+              : "Gathered";
+        return (
+          '<li class="attach-item">' +
+          '<div class="attach-icon ' +
+          a.type +
+          '">' +
+          a.type.toUpperCase() +
+          "</div>" +
+          '<div class="attach-body"><strong>' +
+          a.title +
+          "</strong><span>" +
+          a.file +
+          " · via " +
+          a.source +
+          "</span></div>" +
+          '<span class="attach-status ' +
+          statusClass +
+          '">' +
+          statusText +
+          "</span></li>"
+        );
+      }
+
+      function attachMiniHtml(a, editable, index) {
+        var type = (a.type || "pdf").toLowerCase();
+        var html =
+          '<div class="attach-mini' +
+          (editable ? " attach-mini-editable" : "") +
+          '"' +
+          (editable ? ' data-attach-idx="' + index + '"' : "") +
+          ">" +
+          '<div class="attach-icon ' +
+          type +
+          '">' +
+          type.toUpperCase() +
+          "</div>" +
+          '<div class="attach-mini-body"><strong>' +
+          a.title +
+          "</strong><br /><span style=\"font-size:0.75rem;color:var(--muted)\">" +
+          a.file +
+          (a.source ? " · " + a.source : "") +
+          "</span></div>";
+        if (editable) {
+          html +=
+            '<button type="button" class="attach-remove" aria-label="Remove ' +
+            a.title +
+            '" title="Remove">×</button>';
+        }
+        return html + "</div>";
+      }
+
+      function renderAttachmentGallery(containerId, editable) {
+        var caseId = $("case-id").textContent;
+        var attachments = getCaseAttachments(caseId);
+        var el = $(containerId);
+        if (!el) return;
+        el.innerHTML = attachments
+          .map(function (a, i) {
+            return attachMiniHtml(a, editable, i);
+          })
+          .join("");
+        if (editable) {
+          el.querySelectorAll(".attach-remove").forEach(function (btn) {
+            btn.onclick = function (e) {
+              e.stopPropagation();
+              var item = btn.closest(".attach-mini-editable");
+              if (!item) return;
+              var idx = parseInt(item.getAttribute("data-attach-idx"), 10);
+              removeCaseAttachment(caseId, idx);
+            };
+          });
+        }
+      }
+
+      function animateGather(onComplete) {
+        var attachments = getCaseAttachments($("case-id").textContent);
+        var total = attachments.length;
+        var list = $("attach-list");
+        list.innerHTML = "";
+        $("gather-actions").style.display = "none";
+        $("gather-pct").textContent = "0%";
+        $("gather-bar").style.width = "0%";
+        $("meta-attachments").textContent = "Gathering…";
+
+        var i = 0;
+        function addNext() {
+          if (i >= total) {
+            $("gather-pct").textContent = "100%";
+            $("gather-bar").style.width = "100%";
+            $("meta-attachments").textContent = total + " of " + total + " gathered";
+            $("gather-actions").style.display = onComplete ? "none" : "flex";
+            $("gather-start").style.display = "none";
+            setStatus("Packet complete", "ready");
+            saveCaseProgress($("case-id").textContent, {
+              step: "gather",
+              gatherDone: true,
+            });
+            logAudit(
+              $("case-id").textContent,
+              "Gathered " +
+                total +
+                " attachments from EHR, PM, and document vault",
+              "agent"
+            );
+            if (onComplete) onComplete();
+            return;
+          }
+          var a = attachments[i];
+          list.insertAdjacentHTML("beforeend", attachItemHtml(a, "gathering"));
+          var item = list.lastElementChild;
+          setTimeout(function () {
+            item.classList.add("visible");
+            var statusEl = item.querySelector(".attach-status");
+            statusEl.className =
+              "attach-status " + (a.needsReview ? "needs-review" : "done");
+            statusEl.textContent = a.needsReview ? "Needs sign-off" : "Gathered";
+            i++;
+            var pct = Math.round((i / total) * 100);
+            $("gather-pct").textContent = pct + "%";
+            $("gather-bar").style.width = pct + "%";
+            $("meta-attachments").textContent = i + " of " + total + " gathered";
+            setTimeout(addNext, 500);
+          }, 80);
+        }
+        addNext();
+      }
+
+      function renderDraft() {
+        var caseId = $("case-id").textContent;
+        var n = getCaseAttachments(caseId).length;
+        var profile = getActiveProfile();
+        if ($("draft-attach-heading")) {
+          $("draft-attach-heading").textContent = "Gathered attachments (" + n + ")";
+        }
+        $("appeal-letter").value = getLetterText(caseId);
+        $("packet-summary").innerHTML =
+          "Complete packet: <span>Appeal letter + " +
+          n +
+          " attachments</span> · playbook " +
+          profile.playbook.id;
+        renderAttachmentGallery("attach-gallery", true);
+        renderAttachmentGallery("review-gallery", true);
+        if ($("review-attach-count")) {
+          $("review-attach-count").textContent = n + " in packet";
+        }
+        if ($("review-time-saved")) {
+          $("review-time-saved").textContent =
+            "~" + OUTCOMES_BASE.avgMinutesSaved + " min vs manual";
+        }
+      }
+
+      function setStatus(text, className) {
+        var pill = $("status-pill");
+        pill.textContent = text;
+        pill.className = "status-pill " + (className || "");
+      }
+
+      function runLoading(tasks, onDone) {
+        showPanel("panel-loading");
+        var i = 0;
+        $("loading-task").textContent = tasks[0];
+        var interval = setInterval(function () {
+          i++;
+          if (i < tasks.length) {
+            $("loading-task").textContent = tasks[i];
+          } else {
+            clearInterval(interval);
+            onDone();
+          }
+        }, 650);
+      }
+
+      function showToast(msg) {
+        var t = $("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(function () {
+          t.classList.remove("show");
+        }, 2800);
+      }
+
+      $("btn-sample").onclick = function () {
+        loadCaseIntake($("case-id").textContent);
+      };
+
+      function runAnalyzeCase(caseId) {
+        setStatus("Analyzing…", "");
+        runLoading(LOADING_TASKS, function () {
+          saveCaseProgress(caseId, { step: "analyze", gatherDone: false });
+          var profile = getCaseProfile(caseId);
+          logAudit(
+            caseId,
+            "Denial analyzed · playbook " + profile.playbook.id + " matched",
+            "agent"
+          );
+          var row = findDashboardCase(caseId);
+          if (row) showCaseAtStep(row, getCaseProgress(caseId));
+          completeTourStep("analyze");
+        });
+      }
+
+      $("btn-analyze").onclick = function () {
+        if (!$("denial-input").value.trim()) {
+          loadCaseIntake($("case-id").textContent);
+        }
+        runAnalyzeCase($("case-id").textContent);
+      };
+
+      $("btn-gather").onclick = runAttachmentAgent;
+      $("btn-run-gather").onclick = startAttachmentGather;
+
+      $("btn-draft").onclick = function () {
+        var caseId = $("case-id").textContent;
+        setStatus("Drafting letter…", "");
+        runLoading(DRAFT_TASKS, function () {
+          saveCaseProgress(caseId, { step: "draft", gatherDone: true });
+          logAudit(caseId, "Appeal letter and export packet drafted", "agent");
+          var row = findDashboardCase(caseId);
+          if (row) showCaseAtStep(row, getCaseProgress(caseId));
+          completeTourStep("workflow");
+        });
+      };
+
+      $("btn-review").onclick = function () {
+        var caseId = $("case-id").textContent;
+        saveCaseProgress(caseId, {
+          step: "review",
+          gatherDone: true,
+          reviewFeedback: null,
+          reviewChecks: [],
+        });
+        addToReviewQueue(caseId);
+        logAudit(
+          caseId,
+          "Sent to review queue · assigned to S. Martinez (Billing)",
+          "user"
+        );
+        showToast(caseId + " added to review queue.");
+        goToReviewQueue(caseId);
+      };
+
+      $("btn-export").onclick = function () {
+        openExportModal($("case-id").textContent);
+      };
+
+      $("btn-export-cancel").onclick = closeExportModal;
+      $("export-modal").onclick = function (e) {
+        if (e.target === $("export-modal")) closeExportModal();
+      };
+      $("btn-add-attachment").onclick = openAttachModal;
+      $("btn-add-attachment-review").onclick = openAttachModal;
+      $("btn-attach-cancel").onclick = closeAttachModal;
+      $("attach-modal").onclick = function (e) {
+        if (e.target === $("attach-modal")) closeAttachModal();
+      };
+      $("btn-attach-submit").onclick = submitAttachModal;
+      $("attach-title").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitAttachModal();
+        }
+      });
+      $("btn-export-download").onclick = function () {
+        showToast("Demo: PDF download would start here (letter + attachments).");
+      };
+      $("btn-export-confirm").onclick = function () {
+        if (pendingExportCaseId) {
+          markCaseSubmitted(pendingExportCaseId);
+        }
+      };
+
+      $("btn-submitted-dashboard").onclick = goToAwaitingPayer;
+      $("btn-outcome-dashboard").onclick = function () {
+        if (findResolution($("case-id").textContent)) {
+          goToResolutions();
+        } else {
+          goToDashboard();
+        }
+      };
+
+      $("btn-restart").onclick = function () {
+        var caseId = $("case-id").textContent;
+        clearCaseProgress(caseId);
+        logAudit(caseId, "Case workflow reset — starting from intake", "user");
+        loadCaseIntake(caseId);
+        $("attach-list").innerHTML = "";
+        $("gather-actions").style.display = "none";
+        $("gather-start").style.display = "none";
+        $("playbook-panel").innerHTML = "";
+        $("gather-playbook-banner").style.display = "none";
+        var row = findDashboardCase(caseId);
+        if (row) showCaseAtStep(row, getCaseProgress(caseId));
+      };
+
+      $("nav-dashboard").onclick = goToDashboard;
+      $("nav-awaiting").onclick = goToAwaitingPayer;
+      $("nav-resolutions").onclick = goToResolutions;
+      $("nav-review-queue").onclick = function () {
+        goToReviewQueue();
+      };
+      $("btn-start-tour").onclick = startTour;
+      $("tour-close").onclick = closeTour;
+      $("btn-back-dashboard").onclick = goToDashboard;
+
+      document.querySelectorAll("#queue-filters button").forEach(function (btn) {
+        btn.onclick = function () {
+          document
+            .querySelectorAll("#queue-filters button")
+            .forEach(function (b) {
+              b.classList.remove("active");
+            });
+          btn.classList.add("active");
+          activeQueueFilter = btn.getAttribute("data-qfilter");
+          renderReviewQueue();
+        };
+      });
+      $("btn-new-case").onclick = function () {
+        var row = findDashboardCase("AP-2026-0042");
+        if (row) openCase(row);
+      };
+
+      document.querySelectorAll("#dash-filters button").forEach(function (btn) {
+        btn.onclick = function () {
+          document
+            .querySelectorAll("#dash-filters button")
+            .forEach(function (b) {
+              b.classList.remove("active");
+            });
+          btn.classList.add("active");
+          activeFilter = btn.getAttribute("data-filter");
+          renderDashboard();
+        };
+      });
+
+      document.querySelectorAll("#res-filters button").forEach(function (btn) {
+        btn.onclick = function () {
+          document
+            .querySelectorAll("#res-filters button")
+            .forEach(function (b) {
+              b.classList.remove("active");
+            });
+          btn.classList.add("active");
+          activeResolutionFilter = btn.getAttribute("data-rfilter");
+          renderResolutions();
+        };
+      });
+
+      loadCaseIntake("AP-2026-0042");
+      progressStore.removeItem(PROGRESS_KEY);
+      setStep("intake");
+      loadAuditLog();
+      bindLetterEditor();
+      syncQueueSidebar();
+      renderDashboard();
+      renderAwaitingPayer();
+      renderTourPanel();
+      initTourDrag();
+
+      $("btn-changes-cancel").onclick = closeChangesModal;
+      $("changes-modal").onclick = function (e) {
+        if (e.target === $("changes-modal")) closeChangesModal();
+      };
+      $("btn-changes-submit").onclick = function () {
+        if (!pendingChangesCaseId) return;
+        requestChanges(pendingChangesCaseId, $("changes-comment").value);
+      };
+    </script>
+  </body>
+</html>
